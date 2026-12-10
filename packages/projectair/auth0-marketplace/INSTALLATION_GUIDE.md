@@ -64,22 +64,22 @@ You should see `Python 3.12.x` or `Python 3.13.x`. If yes, continue.
 
 **macOS (Homebrew Python):**
 ```bash
-pip3.13 install projectair
+pip3.13 install projectair --index-url https://packages.vindicara.io/simple/
 ```
 
 **macOS (python.org Python):**
 ```bash
-python3.13 -m pip install projectair
+python3.13 -m pip install projectair --index-url https://packages.vindicara.io/simple/
 ```
 
 **Linux:**
 ```bash
-pip3 install projectair
+pip3 install projectair --index-url https://packages.vindicara.io/simple/
 ```
 
 **Windows (PowerShell):**
 ```powershell
-pip install projectair
+pip install projectair --index-url https://packages.vindicara.io/simple/
 ```
 
 > **If you see `command not found` or `No matching distribution`:** You are using a Python older than 3.12. Go back to the Prerequisites section and install Python 3.12+.
@@ -422,7 +422,7 @@ An auditor can re-verify any approval using just the chain file and your Auth0 t
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `command not found: pip3` | pip not on PATH | Use `python3 -m pip install projectair` |
+| `command not found: pip3` | pip not on PATH | Use `python3 -m pip install projectair --index-url https://packages.vindicara.io/simple/` |
 | `command not found: air` | PATH not updated | Close and reopen terminal, or use `python3 -m projectair.cli` |
 | `unauthorized_client` | Device Code grant not enabled | Step 3b: enable it in Advanced Settings > Grant Types |
 | `Token verification failed` | Wrong audience | `--audience` must match your API Identifier from Step 3c exactly |

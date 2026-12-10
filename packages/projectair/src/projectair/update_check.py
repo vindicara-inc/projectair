@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from airsdk._compat import UTC
+from airsdk._install import pip_install
 from projectair.config import get_config, set_config
 
 _VERSION_CHECK_URL = "https://api.vindicara.io/api/v1/telemetry/version-check"
@@ -75,7 +76,7 @@ def _fetch_and_print() -> None:
         if latest and _is_newer(latest, installed_version):
             print(
                 f"A newer version of AIR is available ({latest})."
-                " Run: pip install --upgrade projectair"
+                f" Run: {pip_install(upgrade=True)}"
             )
     except ImportError:
         # Optional dependencies; skip update hint when unavailable.

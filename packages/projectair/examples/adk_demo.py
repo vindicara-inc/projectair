@@ -8,7 +8,7 @@ callback.
 
 Prerequisites:
 
-    pip install projectair google-adk
+    pip install projectair google-adk --index-url https://packages.vindicara.io/simple/
     export GOOGLE_API_KEY=...   # from https://aistudio.google.com/apikey
     export GOOGLE_GENAI_USE_VERTEXAI=False
 

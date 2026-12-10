@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from airsdk import __version__
 from airsdk._compat import UTC, StrEnum
 from airsdk._incident_authority import AuthorityKind, resolve_authority
+from airsdk._install import PQC, pip_install
 from airsdk.agdr import mldsa_available, verify_chain
 from airsdk.detections import IMPLEMENTED_AIR_DETECTORS, IMPLEMENTED_ASI_DETECTORS, run_detectors
 from airsdk.key_custody import KeyCustodyStatus, verify_key_custody
@@ -116,7 +117,7 @@ def _check_algorithms(records: list[AgDRRecord]) -> HealthCheck:
     metrics: dict[str, int | float | str] = {"algorithms": ", ".join(algorithms)}
     if SigningAlgorithm.ML_DSA_65.value in algorithms and not mldsa_available():
         return HealthCheck(key="verifiable", title="Verification support", level=HealthLevel.FAIL,
-                           detail="chain carries ML-DSA-65 signatures this install cannot verify; pip install 'projectair[pqc]'",
+                           detail=f"chain carries ML-DSA-65 signatures this install cannot verify; {pip_install(PQC)}",
                            metrics=metrics)
     return HealthCheck(key="verifiable", title="Verification support", level=HealthLevel.OK,
                        detail=f"every signature algorithm present ({', '.join(algorithms)}) is verifiable here", metrics=metrics)

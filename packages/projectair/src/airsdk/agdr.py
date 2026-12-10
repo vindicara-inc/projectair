@@ -21,6 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from airsdk._compat import UTC
+from airsdk._install import PQC, pip_install
 
 try:
     # `X as X` marks these as explicit re-exports so downstream modules can
@@ -61,7 +62,7 @@ _MLDSA_UNAVAILABLE = (
     "ML-DSA-65 (FIPS 204) post-quantum signing requires cryptography>=48 "
     "(OpenSSL 3.5). The installed cryptography is older. Ed25519 signing and "
     "verification are unaffected. To enable ML-DSA-65, run: "
-    "pip install 'projectair[pqc]'"
+    f"{pip_install(PQC)}"
 )
 
 

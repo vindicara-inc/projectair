@@ -6,7 +6,7 @@ No NIM-specific code path is needed.
 
 Prerequisites:
 
-    pip install projectair openai
+    pip install projectair openai --index-url https://packages.vindicara.io/simple/
     export NVIDIA_API_KEY=nvapi-...   # from https://build.nvidia.com
 
 Run:

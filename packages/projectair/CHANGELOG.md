@@ -2,10 +2,11 @@
 
 All notable changes to `projectair` are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org/).
 
-## [1.4.0] - 2026-09-08
+## [1.4.0] - 2026-12-10
 
 ### Changed
 - **License: MIT to Apache License 2.0, starting with this release (1.4.0).** Apache 2.0 is as permissive as MIT, adds an explicit patent grant and a NOTICE file, and is what the Vindicara engine already uses, so the whole repository is now under one license. Versions 1.3.1 and earlier remain MIT on PyPI.
+- **Published on packages.vindicara.io, not PyPI.** From 1.4.0, releases go to Vindicara's own package index: `pip install projectair --index-url https://packages.vindicara.io/simple/`. The index serves `projectair` and passes every dependency through to the public Python index, so the one flag is all an install needs, and a same-named package elsewhere can never be picked instead. Every wheel and sdist is signed by the release workflow with Sigstore; the `.sigstore.json` bundle sits next to each file. Releases 0.1.0 through 1.3.1 are carried over to the new index with their original hashes. Every install hint the CLI and SDK print (the `[pqc]` and `[anchoring]` extras, the update notice, the verification steps in incident and security-review packs) now names the index, from one constant in `airsdk._install`.
 - **1.4.0 is the first release under the tiered model.** The split is open core, the way Langfuse and LangSmith split theirs: everything that runs on your own machine and prints in the terminal is free and open source (`air demo`, `air trace`, `air watch`, `air explain`, `air incident`, `air health`, the security-review status table, all 16 detectors, every integration). The paid tiers are the hosted product and the artifacts around it: Pro at US $30/month (single seat: hosted FlightDeck, permanent anchoring, evidence packs, premium detectors, NIST AI RMF report), Team at $599/month base, Enterprise self-hosted. The pricing page at https://vindicara.io/pricing is the source of truth and `air upgrade` mirrors it.
 
 ### Added
