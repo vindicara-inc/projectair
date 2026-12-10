@@ -27,12 +27,42 @@ Project AIR is the governance standard for agent runtime accountability.
 ## Install
 
 ```bash
-pip install projectair
+pip install projectair --index-url https://packages.vindicara.io/simple/
 ```
 
-Requires **Python 3.10+**. macOS's default `python3` is often older; if `pip install` reports `from versions: none`, install into a venv built with a newer interpreter: `python3.12 -m venv ~/air-venv && ~/air-venv/bin/pip install projectair`.
-
 This installs the `air` terminal command and the `airsdk` Python library.
+
+AIR is published on its own package index, [packages.vindicara.io](https://packages.vindicara.io/). The index serves `projectair` and passes every dependency through to the public Python index, so this one flag is all you need. Releases after 1.3.1 are published only there.
+
+With uv:
+
+```bash
+uv pip install projectair --index-url https://packages.vindicara.io/simple/
+```
+
+or pin it in a project's `pyproject.toml`, so only `projectair` comes from the AIR index:
+
+```toml
+[[tool.uv.index]]
+name = "air"
+url = "https://packages.vindicara.io/simple/"
+explicit = true
+
+[tool.uv.sources]
+projectair = { index = "air" }
+```
+
+Requires **Python 3.10+**. macOS's default `python3` is often older; if `pip install` reports `from versions: none`, install into a venv built with a newer interpreter: `python3.12 -m venv ~/air-venv && ~/air-venv/bin/pip install projectair --index-url https://packages.vindicara.io/simple/`.
+
+Every release file is signed by the release workflow, and its `.sigstore.json` bundle sits next to it on the index and on the GitHub Release. To check a download yourself:
+
+```bash
+pip install sigstore
+sigstore verify identity \
+  --cert-identity "https://github.com/vindicara-inc/projectair/.github/workflows/release-projectair.yml@refs/tags/projectair-v1.4.0" \
+  --cert-oidc-issuer https://token.actions.githubusercontent.com \
+  projectair-1.4.0-py3-none-any.whl
+```
 
 ## Try it cold
 
@@ -520,7 +550,7 @@ curl https://vindicara-ops-chain-public-399827112476.s3.us-west-2.amazonaws.com/
 
 ## License
 
-Apache License 2.0 from 1.4.0 (versions through 1.3.1 remain MIT on PyPI). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache License 2.0 from 1.4.0 (versions through 1.3.1 remain MIT). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Contributing
 

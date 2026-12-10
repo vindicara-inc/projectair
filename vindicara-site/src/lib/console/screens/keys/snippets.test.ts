@@ -18,7 +18,7 @@ describe('setup snippets', () => {
   });
 
   it('shell header pins the release and only adds the URL when it is not the hosted default', () => {
-    expect(shellHeader(null, DEFAULT_CLOUD_URL)).toBe(`pip install "projectair>=1.4"\nexport AIRSDK_CLOUD_API_KEY=${KEY_PLACEHOLDER}`);
+    expect(shellHeader(null, DEFAULT_CLOUD_URL)).toBe(`pip install "projectair>=1.4" --index-url https://packages.vindicara.io/simple/\nexport AIRSDK_CLOUD_API_KEY=${KEY_PLACEHOLDER}`);
     expect(shellHeader('air_abc', 'http://127.0.0.1:9477/')).toContain('export AIRSDK_CLOUD_API_KEY=air_abc');
     expect(shellHeader('air_abc', 'http://127.0.0.1:9477/')).toContain('export AIRSDK_CLOUD_URL=http://127.0.0.1:9477');
     expect(runLinkHint('https://vindicara.io/flightdeck/')).toBe('Run it. The terminal prints your run link: https://vindicara.io/flightdeck/runs/<run_id>');

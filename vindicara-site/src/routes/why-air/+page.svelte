@@ -14,7 +14,7 @@
       <div class="cta">
         <button class="btn" onclick={() => goto('/design-partner')}>Become a design partner</button>
         <button class="btn ghost" onclick={() => goto('/platform')}>See how it works</button>
-        <span class="chip"><span class="pmt">$</span> pip install projectair</span>
+        <span class="chip"><span class="pmt">$</span> pip install projectair --index-url https://packages.vindicara.io/simple/</span>
       </div>
     </section>
 
@@ -85,7 +85,7 @@
       <div class="eyebrow">Start the forensic record today</div>
       <h2>Prove what your agents did.</h2>
       <div class="cta">
-        <span class="chip"><span class="pmt">$</span> pip install projectair</span>
+        <span class="chip"><span class="pmt">$</span> pip install projectair --index-url https://packages.vindicara.io/simple/</span>
         <button class="btn" onclick={() => goto('/design-partner')}>Become a design partner</button>
       </div>
     </section>

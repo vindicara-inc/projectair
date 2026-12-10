@@ -7,7 +7,7 @@ instrumented; everything else falls through unchanged.
 
 Prerequisites:
 
-    pip install projectair google-genai
+    pip install projectair google-genai --index-url https://packages.vindicara.io/simple/
     export GEMINI_API_KEY=...   # from https://aistudio.google.com/apikey
 
 Run:

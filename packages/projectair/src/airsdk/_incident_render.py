@@ -7,6 +7,7 @@ figure in it is recomputable from the chain named in the header.
 """
 from __future__ import annotations
 
+from airsdk._install import pip_install
 from airsdk.incident import EvidenceStatus, IncidentTimeline, TimelineEntry
 
 SCOPE_NOTE = (
@@ -18,7 +19,7 @@ SCOPE_NOTE = (
 )
 
 VERIFY_STEPS = (
-    "1. `pip install projectair` and run `air trace <chain>` to re-verify every signature and re-run the detectors.\n"
+    f"1. `{pip_install()}` and run `air trace <chain>` to re-verify every signature and re-run the detectors.\n"
     "2. Run `air incident <chain>` with the same focus to reproduce this table.\n"
     "3. If anchors are present, run `air verify-public <chain>` to check them against public services."
 )
