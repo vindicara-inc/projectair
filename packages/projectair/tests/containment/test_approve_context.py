@@ -12,8 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from click.testing import Result
-from typer.testing import CliRunner
+from typer.testing import CliRunner, Result
 
 from airsdk.agdr import load_chain, verify_chain
 from airsdk.containment import Auth0Verifier, ContainmentPolicy, StepUpRequiredError
