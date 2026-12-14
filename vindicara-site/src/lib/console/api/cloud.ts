@@ -4,6 +4,8 @@
 // obtained from POST /v1/auth/exchange; a 401 triggers exactly one
 // re-exchange with the stored Auth0 token before the error surfaces.
 import type {
+  ApprovalReceipt,
+  ApprovalRequest,
   ExchangeResponse,
   IssuedKey,
   RedactedKey,
@@ -74,6 +76,13 @@ export class CloudClient {
     return this.request<RunRecordsPage>('GET', `/v1/runs/${encodeURIComponent(runId)}/records?${q}`);
   }
 
+  // Relay a human decision on a halted action. Sent with the AIR Cloud session
+  // token like every other call; the body carries the fresh step-up token the
+  // agent re-verifies against the IdP before it signs anything.
+  submitApproval(runId: string, body: ApprovalRequest): Promise<ApprovalReceipt> {
+    return this.request<ApprovalReceipt>('POST', `/v1/runs/${encodeURIComponent(runId)}/approvals`, body);
+  }
+
   private async request<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
     const token = this.session.token();
     const headers: Record<string, string> = { Accept: 'application/json' };
@@ -92,6 +101,25 @@ export class CloudClient {
     if (res.status === 204) return undefined as T;
     const text = await res.text();
     return (text ? JSON.parse(text) : undefined) as T;
+  }
+}
+
+// Plain-language reasons for the statuses POST /v1/runs/{id}/approvals uses.
+export function approvalErrorMessage(err: unknown): string {
+  if (!(err instanceof CloudError)) {
+    return err instanceof Error ? `The decision was not sent: ${err.message}` : 'The decision was not sent.';
+  }
+  switch (err.status) {
+    case 401:
+      return 'This decision needs a fresh sign-in. Click Approve or Deny again and sign in when Auth0 asks.';
+    case 403:
+      return 'Not allowed. Viewers cannot approve or deny, and the step-up sign-in must be the same person who is signed in to Flightdeck.';
+    case 404:
+      return 'This run or halted action was not found in your workspace.';
+    case 409:
+      return 'Someone already decided this action, or the halted step no longer matches. Reload the run to see where it stands.';
+    default:
+      return `The decision was not sent: ${err.message}`;
   }
 }
 

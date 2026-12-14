@@ -1,6 +1,6 @@
 // Shapes returned by AIR Cloud (src/vindicara/cloud). Kept in one place so the
 // Keys and Runs screens and the CLI agree on field names.
-import type { AgDRRecord, Finding, VerificationResult } from '$lib/console/forensics/types';
+import type { AgDRRecord, VerificationResult } from '$lib/console/forensics/types';
 
 export interface CloudWorkspace {
   workspace_id: string;
@@ -99,13 +99,66 @@ export interface EvidenceHealth {
   checks: HealthCheck[];
 }
 
+// airsdk.types.Finding as the run detail serializes it (not the forensics
+// view's Finding, which carries plain-English surface copy the server never
+// sends).
+export interface CloudFinding {
+  detector_id: string;
+  title: string;
+  severity: string;
+  step_id: string;
+  step_index: number;
+  description: string;
+}
+
+export type ApprovalDecision = 'approve' | 'deny';
+
+// A halted TOOL_START waiting on a human (blocked, with a challenge_id).
+// pending: nobody has decided. relayed: a decision is stored in AIR Cloud but
+// the agent has not written it to its chain yet. approved / denied: the chain
+// itself carries the signed HUMAN_APPROVAL.
+export interface ChallengeView {
+  challenge_id: string;
+  step_id: string;
+  step_index: number;
+  tool_name: string | null;
+  tool_args: Record<string, unknown>;
+  blocked_reason: string | null;
+  content_hash: string;
+  status: 'pending' | 'relayed' | 'approved' | 'denied';
+  decision: 'approve' | 'deny' | null;
+  decided_by: string | null;
+  decided_at: string | null;
+}
+
 export interface RunDetail {
   summary: RunSummary;
   verification: VerificationResult;
-  findings: Finding[];
+  findings: CloudFinding[];
   timeline: IncidentTimeline;
   health: EvidenceHealth;
+  challenges: ChallengeView[];
   console_url: string;
+}
+
+export interface ApprovalRequest {
+  challenge_id: string;
+  decision: ApprovalDecision;
+  approved_content_hash: string;
+  token: string; // the fresh step-up Auth0 access token, relayed once
+}
+
+// POST /v1/runs/{run_id}/approvals. The token is stored server side and never
+// echoed back.
+export interface ApprovalReceipt {
+  workspace_id: string;
+  run_id: string;
+  challenge_id: string;
+  decision: ApprovalDecision;
+  approved_content_hash: string;
+  approver_sub: string;
+  approver_email: string | null;
+  submitted_at: string;
 }
 
 export interface RunRecordsPage {

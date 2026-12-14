@@ -74,13 +74,14 @@ export function unlock(token: string | null = null) {
   authError.set(null);
 }
 
-export async function exchangeAuthCode(code: string): Promise<string> {
+// `verifier` is passed by the approval step-up, which keeps its own verifier
+// inside the approval intent; a normal sign-in takes the shared one.
+export async function exchangeAuthCode(code: string, verifier: string | null = takeVerifier()): Promise<string> {
   const domain = env.PUBLIC_AUTH0_DOMAIN;
   const clientId = env.PUBLIC_AUTH0_CLIENT_ID;
   if (!domain || !clientId) {
     throw new Error('Auth0 is not configured for token exchange.');
   }
-  const verifier = takeVerifier();
   if (!verifier) {
     throw new Error('Missing PKCE verifier. Start sign-in again from the lock screen.');
   }

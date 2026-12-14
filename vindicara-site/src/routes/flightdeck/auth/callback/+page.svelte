@@ -3,8 +3,11 @@
   import { goto } from '$app/navigation';
   import { exchangeAuthCode, unlock, authError } from '$lib/console/stores/session';
   import { establishCloudSession } from '$lib/console/stores/cloud';
+  import { takeApprovalIntent } from '$lib/console/auth/approval-intent';
+  import { abandonApprovalStepUp, completeApprovalStepUp } from '$lib/console/stores/approval';
 
   let error = $state<string | null>(null);
+  let approving = $state(false);
 
   function returnToSignIn(message: string) {
     authError.set(message);
@@ -15,6 +18,19 @@
     const params = new URLSearchParams(location.search);
     const code = params.get('code');
     const oauthErr = params.get('error_description') ?? params.get('error');
+    // A state that matches a stored approval intent means this is the step-up
+    // for an Approve / Deny click, not a sign-in. The intent is consumed here
+    // either way, so the same callback URL cannot relay a second time.
+    const intent = takeApprovalIntent(params.get('state'));
+    if (intent) {
+      approving = true;
+      if (oauthErr || !code) {
+        void goto(abandonApprovalStepUp(intent, oauthErr ?? 'Auth0 returned no authorization code.'));
+        return;
+      }
+      void goto(await completeApprovalStepUp(code, intent));
+      return;
+    }
     if (oauthErr) { error = oauthErr; returnToSignIn(oauthErr); return; }
     if (!code) {
       const message = 'No authorization code returned from Auth0.';
@@ -42,10 +58,10 @@
 
 <div class="cb">
   {#if error}<div class="err">{error}</div><a class="back" href="/flightdeck">Back to FlightDeck</a>
-  {:else}Completing sign-in...{/if}
+  {:else if approving}Sending your decision...{:else}Completing sign-in...{/if}
 </div>
 <style>
-  .cb { display:grid; place-items:center; gap:14px; height:100vh; font-family:var(--mono,monospace); color:#9aa1ad; padding:24px; text-align:center; }
-  .err { color:#ffd0d4; max-width:520px; line-height:1.5; }
-  .back { color:#cdbcff; text-decoration:none; }
+  .cb { display:grid; place-items:center; gap:14px; height:100vh; font-family:var(--mono,monospace); color:#f4f5f9; padding:24px; text-align:center; }
+  .err { color:#ffd0d4; font-weight:600; max-width:520px; line-height:1.5; }
+  .back { color:#f4f5f9; text-decoration:underline; }
 </style>
