@@ -1,0 +1,226 @@
+name: release-projectair
+
+# Publishes projectair to packages.vindicara.io (our own package index) when a
+# tag named projectair-v<version> is pushed. Nothing here touches PyPI.
+#
+#   build   -> checks the tag against the version, tests, builds wheel + sdist
+#   sign    -> signs every file with Sigstore (keyless, this workflow's identity)
+#             and verifies the signatures before anything is published
+#   publish -> uploads new files without ever replacing one, rebuilds the index,
+#             installs from the live index to prove it, then makes the GitHub Release
+#
+# One-time setup (deploy VindicaraPackages, the package-release environment and
+# its variables) is in docs/package-index-deploy.md.
+
+on:
+  push:
+    tags: ['projectair-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-projectair
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/projectair
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the tag matches the package version
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME#projectair-v}"
+          pyproject="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          airsdk="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/airsdk/__init__.py)"
+          cli="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/projectair/__init__.py)"
+          for found in "$pyproject" "$airsdk" "$cli"; do
+            if [ "$found" != "$tag" ]; then
+              echo "::error::tag says $tag but the package says $found"
+              exit 1
+            fi
+          done
+          grep -q "^## \[$tag\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no [$tag] section"; exit 1; }
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install
+        run: pip install -e '.[dev]' build twine
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Test
+        run: pytest
+
+      - name: Build
+        run: |
+          rm -rf dist
+          python -m build
+          twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: packages/projectair/dist/
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sign
+        run: |
+          pip install sigstore==3.6.7
+          sigstore sign dist/*.whl dist/*.tar.gz
+
+      - name: Verify the signatures name this workflow
+        run: |
+          sigstore verify identity \
+            --cert-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release-projectair.yml@${GITHUB_REF}" \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com \
+            dist/*.whl dist/*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    environment: package-release
+    permissions:
+      id-token: write
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      BUCKET: ${{ vars.PACKAGES_BUCKET }}
+      DISTRIBUTION: ${{ vars.PACKAGES_DISTRIBUTION_ID }}
+      INDEX_URL: https://packages.vindicara.io/simple/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed
+          path: dist
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PACKAGES_PUBLISH_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Pull the files already published
+        run: |
+          mkdir -p site/files/projectair
+          aws s3 sync "s3://${BUCKET}/files/" site/files/ --only-show-errors
+          ls site/files/projectair > before.txt
+
+      - name: Carry over the release history on the first run
+        run: |
+          if ! ls site/files/projectair/*.whl >/dev/null 2>&1; then
+            python scripts/release/import_history.py --project projectair --files site/files
+          fi
+
+      - name: Add this release, never replacing a published file
+        run: |
+          for file in dist/*; do
+            name="$(basename "$file")"
+            if [ -e "site/files/projectair/${name}" ]; then
+              echo "::error::${name} is already published; release a new version instead"
+              exit 1
+            fi
+            cp "$file" "site/files/projectair/${name}"
+          done
+
+      - name: Build the index
+        run: python scripts/release/simple_index.py --files site/files --out site
+
+      - name: Upload new files
+        run: |
+          ls site/files/projectair | sort > after.txt
+          sort before.txt -o before.txt
+          comm -13 before.txt after.txt | while read -r name; do
+            case "$name" in
+              *.json) type="application/json" ;;
+              *) type="application/octet-stream" ;;
+            esac
+            aws s3api put-object \
+              --bucket "$BUCKET" \
+              --key "files/projectair/${name}" \
+              --body "site/files/projectair/${name}" \
+              --content-type "$type" \
+              --cache-control "public, max-age=31536000, immutable" \
+              --if-none-match '*' >/dev/null
+            echo "uploaded ${name}"
+          done
+
+      - name: Upload the index pages
+        run: |
+          aws s3 cp site/simple "s3://${BUCKET}/simple/" --recursive --only-show-errors \
+            --content-type "text/html; charset=utf-8" --cache-control "public, max-age=60"
+          aws s3 cp site/index.html "s3://${BUCKET}/index.html" --only-show-errors \
+            --content-type "text/html; charset=utf-8" --cache-control "public, max-age=300"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" \
+            --paths "/simple/*" "/index.html" "/" >/dev/null
+
+      - name: Install from the live index
+        run: |
+          python -m venv /tmp/smoke
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if /tmp/smoke/bin/pip install --no-cache-dir --index-url "$INDEX_URL" "projectair==${VERSION}"; then
+              /tmp/smoke/bin/python -c "import airsdk, sys; sys.exit(airsdk.__version__ != '${VERSION}')"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::projectair ${VERSION} did not install from ${INDEX_URL}"
+          exit 1
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { keep = 1; next }
+            keep && /^## \[/ { exit }
+            keep { print }
+          ' packages/projectair/CHANGELOG.md > notes.md
+          {
+            echo
+            echo "## Install"
+            echo
+            echo '```'
+            echo "pip install projectair --index-url ${INDEX_URL}"
+            echo '```'
+            echo
+            echo "Each file below has a matching \`.sigstore.json\` bundle signed by this release workflow."
+          } >> notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "projectair ${VERSION}" --notes-file notes.md

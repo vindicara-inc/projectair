@@ -33,6 +33,8 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.serialization import Encoding as _SerializationEncoding
 
+from airsdk._install import ANCHORING, pip_install
+
 try:
     from rfc3161_client import (
         HashAlgorithm,
@@ -46,7 +48,7 @@ try:
 except ModuleNotFoundError as _exc:  # pragma: no cover - optional extra
     raise ModuleNotFoundError(
         "Layer 1 anchoring requires the optional anchoring extra. "
-        "Install it with:  pip install 'projectair[anchoring]'"
+        f"Install it with:  {pip_install(ANCHORING)}"
     ) from _exc
 
 from airsdk._compat import UTC

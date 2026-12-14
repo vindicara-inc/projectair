@@ -61,6 +61,8 @@ class SiteServerStack(Stack):
         # image and reach the API, so there is no NAT gateway to pay for.
         vpc = ec2.Vpc.from_lookup(self, "DefaultVpc", is_default=True)
         zone = route53.HostedZone.from_lookup(self, "Zone", domain_name=DOMAIN)
+        # Read by PackageIndexStack (us-east-1) so it needs no lookup of its own.
+        self.hosted_zone_id = zone.hosted_zone_id
 
         # Regional ACM cert for the ALB (DNS-validated against the hosted zone).
         certificate = acm.Certificate(

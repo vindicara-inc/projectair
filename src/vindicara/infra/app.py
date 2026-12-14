@@ -10,6 +10,7 @@ from vindicara.infra.stacks.api_stack import APIStack
 from vindicara.infra.stacks.data_stack import DataStack
 from vindicara.infra.stacks.events_stack import EventsStack
 from vindicara.infra.stacks.ops_chain_stack import OpsChainStack
+from vindicara.infra.stacks.package_index_stack import PackageIndexStack
 from vindicara.infra.stacks.site_server_stack import SiteServerStack
 from vindicara.infra.stacks.site_stack import SiteStack
 
@@ -73,6 +74,11 @@ SiteStack(
 # Server-rendered vindicara.io on Fargate behind an ALB (us-west-2). Deploys
 # alongside the static SiteStack during cutover; once the container is verified
 # at its ALB DNS, cut vindicara.io -> ALB, then retire the CloudFront/S3 path.
-SiteServerStack(app, "VindicaraSiteServer", env=env_workload)
+site_server = SiteServerStack(app, "VindicaraSiteServer", env=env_workload)
+
+# packages.vindicara.io, the package index that replaces PyPI for projectair.
+# us-east-1 for the CloudFront certificate; the zone ID comes from the
+# us-west-2 lookup above so CI synth needs no new context lookup.
+PackageIndexStack(app, "VindicaraPackages", hosted_zone_id=site_server.hosted_zone_id, env=env_site)
 
 app.synth()

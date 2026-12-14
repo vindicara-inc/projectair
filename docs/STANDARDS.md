@@ -24,7 +24,7 @@ Full engineering standards. For operational context (commands, repo layout, curr
 - **Queue**: SQS (async policy evaluation, compliance report generation)
 - **Events**: EventBridge (real-time alerts, drift notifications)
 - **Tracing**: X-Ray
-- **SDK Distribution**: PyPI
+- **SDK Distribution**: packages.vindicara.io (Vindicara's own package index; see `docs/package-index-deploy.md`)
 
 ---
 

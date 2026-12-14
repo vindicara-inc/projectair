@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
+from airsdk._install import pip_install
+
 #: Readiness label printed on the report. Promote to production once a
 #: customer has handed the pack to a reviewer and closed on it.
 READINESS = "beta"
@@ -105,7 +107,7 @@ SCOPE_BOUNDARY = (
 
 VERIFY_INSTRUCTIONS = (
     "1. Obtain the chain file named in the header from the vendor.\n"
-    "2. `pip install projectair` and run `air trace <chain>` to re-verify every signature and re-run the detectors.\n"
+    f"2. `{pip_install()}` and run `air trace <chain>` to re-verify every signature and re-run the detectors.\n"
     "3. If anchors are present, run `air verify-public <chain>` to check the RFC 3161 timestamps and "
     "Sigstore Rekor inclusion proofs against public services with no vendor API in the path.\n"
     "4. Compare the figures you obtain with the ones in this pack."

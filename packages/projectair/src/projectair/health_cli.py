@@ -11,6 +11,7 @@ from pathlib import Path
 import typer
 
 from airsdk import __version__ as airsdk_version
+from airsdk._install import PQC, pip_install
 from airsdk.agdr import load_chain
 from airsdk.health import READINESS, EvidenceHealth, HealthCheck, HealthLevel, assess_health
 from airsdk.registry import AgentRegistry
@@ -110,7 +111,7 @@ def _render_next_steps(health: EvidenceHealth) -> None:
     hints = {
         "integrity": "air incident <chain>   (see which records are unverified)",
         "custody": "air incident <chain>   (see where the signing key changed)",
-        "verifiable": "pip install 'projectair[pqc]'",
+        "verifiable": pip_install(PQC),
         "completeness": "air incident <chain> --finding AIR-04",
         "anchoring": "air anchor <chain>",
         "authority": "open the session with AIRRecorder.open_delegation(grant)",

@@ -46,7 +46,7 @@
     <p>This guide walks through five steps that take roughly one minute each. The prerequisite is one LangChain agent you can run once. That is it.</p>
 
     <h2>Step 1: Install</h2>
-    <pre class="code">pip install projectair</pre>
+    <pre class="code">pip install projectair --index-url https://packages.vindicara.io/simple/</pre>
     <p>One package installs both the <code>air</code> CLI and the <code>airsdk</code> Python library. No torch, no heavy model downloads, no GPU. The CLI works on any trace file the SDK emits, and the SDK is a standard LangChain callback handler. If your agent runs today, this installs clean alongside it.</p>
 
     <h2>Step 2: Wire the AgDR callback into your agent</h2>

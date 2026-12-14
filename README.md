@@ -20,7 +20,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="Apache 2.0">
-  <img src="https://img.shields.io/pypi/v/projectair?style=flat-square&color=blue" alt="PyPI">
+  <img src="https://img.shields.io/github/v/release/vindicara-inc/projectair?filter=projectair-v*&style=flat-square&color=blue&label=projectair" alt="Latest release">
 </p>
 
 ---
@@ -30,11 +30,13 @@
 AIR writes a **Signed Intent Capsule** for every agent decision. Each capsule carries a BLAKE3 content hash and an Ed25519 signature (with opt-in experimental ML-DSA-65 / FIPS 204 post-quantum signing), chained to the previous step. The chain root is anchored to [Sigstore Rekor](https://docs.sigstore.dev/) (public transparency log) and RFC 3161 trusted timestamps. The result is evidence that survives subpoena, survives the vendor, and survives the auditor's first question.
 
 ```bash
-pip install projectair
+pip install projectair --index-url https://packages.vindicara.io/simple/
 air demo
 ```
 
-> **Requires Python 3.10+.** macOS's default `python3` is often older. If `pip install` reports `ERROR: ... (from versions: none)`, you're on an older interpreter. Install into a venv built with a newer Python: `python3.12 -m venv ~/air-venv && ~/air-venv/bin/pip install projectair`.
+> **Requires Python 3.10+.** macOS's default `python3` is often older. If `pip install` reports `ERROR: ... (from versions: none)`, you're on an older interpreter. Install into a venv built with a newer Python: `python3.12 -m venv ~/air-venv && ~/air-venv/bin/pip install projectair --index-url https://packages.vindicara.io/simple/`.
+>
+> AIR is published on its own package index, [packages.vindicara.io](https://packages.vindicara.io/). It serves `projectair` and passes dependencies through to the public Python index, so the one flag is all you need. See [`packages/projectair/README.md`](packages/projectair/README.md#install) for uv and signature checks.
 
 ## The five-layer stack
 
@@ -86,7 +88,7 @@ Total: **16 detectors** (10 + 3 + 3) running over every chain, mapped to public 
 
 This is a monorepo.
 
-- **[`packages/projectair/`](packages/projectair/)**: the Apache-2.0-licensed `projectair` package on PyPI. Ships the `air` CLI and the `airsdk` Python library. This is the public product.
+- **[`packages/projectair/`](packages/projectair/)**: the Apache-2.0-licensed `projectair` package, published on [packages.vindicara.io](https://packages.vindicara.io/). Ships the `air` CLI and the `airsdk` Python library. This is the public product.
 - **[`vindicara-site/`](vindicara-site/)**: the SvelteKit source for [vindicara.io](https://vindicara.io) and the Flightdeck console.
 - **`src/vindicara/`**: the Apache-2.0 engine substrate (policy evaluator, MCP scanner, agent IAM, drift monitor, compliance collector, ops chain). Powers AIR Cloud.
 - **[`packages/air-dashboard/`](packages/air-dashboard/)**: the AIR Cloud dashboard (SvelteKit + Three.js).
@@ -121,5 +123,5 @@ air attest                Hardware root of trust: NVIDIA NRAS attestation (exper
 
 ## License
 
-- `packages/projectair/` and the `projectair` PyPI distribution: **Apache License 2.0** from 1.4.0 (MIT through 1.3.1). See [`packages/projectair/LICENSE`](packages/projectair/LICENSE).
+- `packages/projectair/` and the `projectair` distribution: **Apache License 2.0** from 1.4.0 (MIT through 1.3.1). See [`packages/projectair/LICENSE`](packages/projectair/LICENSE).
 - `src/vindicara/` (engine substrate): **Apache-2.0**.

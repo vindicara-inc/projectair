@@ -94,7 +94,7 @@ recorder = AIRRecorder(
     <p>If no IntentSpec is provided, the verifier falls back to the <code>user_intent</code> free-text field. This gives weaker verification (the symbolic checks still run, but without scope constraints). The verdict is still useful; the IntentSpec makes it precise.</p>
 
     <h2>Try it</h2>
-    <pre class="code">$ pip install projectair
+    <pre class="code">$ pip install projectair --index-url https://packages.vindicara.io/simple/
 $ air demo
 # Step 6/9 runs structural verification on the SSH-exfil chain
 # SV-SECRET, SV-NET, SV-EXFIL all fire. Verdict: FAILED.
@@ -126,7 +126,7 @@ $ air verify-intent my-chain.jsonl
       <p>Project <span class="air">AIR</span> is open source. Structural Verification ships in the latest release.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair">View on GitHub</a>
-        <a class="btn ghost" href="https://pypi.org/project/projectair/">pip install projectair</a>
+        <a class="btn ghost" href="https://packages.vindicara.io/">pip install projectair</a>
       </div>
     </div>
 

@@ -81,7 +81,7 @@ recorder.agent_finish(final_output="Q3 revenue rose 12% quarter over quarter.")`
 // The shell block every tab starts with. The URL line appears only when the
 // console is not talking to the default hosted service (self-hosted, local dev).
 export function shellHeader(apiKey: string | null, cloudUrl: string): string {
-  const lines = ['pip install "projectair>=1.4"', `export AIRSDK_CLOUD_API_KEY=${apiKey ?? KEY_PLACEHOLDER}`];
+  const lines = ['pip install "projectair>=1.4" --index-url https://packages.vindicara.io/simple/', `export AIRSDK_CLOUD_API_KEY=${apiKey ?? KEY_PLACEHOLDER}`];
   const url = cloudUrl.replace(/\/$/, '');
   if (url && url !== DEFAULT_CLOUD_URL) lines.push(`export AIRSDK_CLOUD_URL=${url}`);
   return lines.join('\n');

@@ -1,6 +1,6 @@
 # projectair-pro
 
-Commercial extension on top of the Apache-2.0-licensed [`projectair`](https://pypi.org/project/projectair/).
+Commercial extension on top of the Apache-2.0-licensed [`projectair`](https://packages.vindicara.io/).
 
 This package adds licensed Pro features to the open-source AIR forensic SDK:
 
