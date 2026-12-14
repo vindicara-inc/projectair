@@ -189,12 +189,17 @@ Create a new file called `demo_auth0.py`. You can use any text editor.
 **Windows:** `notepad demo_auth0.py`
 **Linux:** `nano demo_auth0.py`
 
-Paste this entire block into the file. Replace the three placeholder values on lines 9, 10, and 11 with your credentials from Step 3:
+Paste this entire block into the file. Replace the three placeholder values under `PASTE YOUR THREE VALUES HERE` with your credentials from Step 3:
 
 ```python
+import secrets
+from pathlib import Path
+
 from airsdk import AIRRecorder
 from airsdk.containment import (
+    ApprovalTimeoutError,
     Auth0Verifier,
+    BlockedActionError,
     ContainmentPolicy,
     StepUpRequiredError,
 )
@@ -218,8 +223,16 @@ verifier = Auth0Verifier(
     audience=API_AUDIENCE,
 )
 
+# The chain's signing key. `air approve` signs the approval with this same key,
+# so the chain stays one unbroken signed sequence. Keep this file private.
+KEY_FILE = Path("demo-chain.key")
+if not KEY_FILE.exists():
+    KEY_FILE.write_text(secrets.token_hex(32))
+    KEY_FILE.chmod(0o600)
+
 recorder = AIRRecorder(
     "demo-chain.jsonl",
+    key=KEY_FILE.read_text(),
     user_intent="Process a refund for order #1234",
     containment=policy,
     auth0_verifier=verifier,
@@ -252,13 +265,23 @@ except StepUpRequiredError as e:
     print(f"    --tenant {TENANT_DOMAIN} \\")
     print(f"    --audience {API_AUDIENCE} \\")
     print(f"    --client-id {CLIENT_ID} \\")
+    print(f"    --signing-key-file {KEY_FILE} \\")
     print(f"    --device")
     print("")
-    print("  The CLI will give you a URL and a code.")
-    print("  Open the URL in any browser.")
-    print("  Enter the code and log in.")
-    print("  Come back here when done.")
+    print("  The CLI shows you the halted action and asks you to confirm.")
+    print("  Then it gives you a URL and a code. Open the URL, enter the")
+    print("  code, and log in. This window waits for your decision.")
     print("")
+    try:
+        recorder.wait_for_approval(e.challenge_id, timeout=600)
+    except BlockedActionError:
+        print("  Denied. The refund was not issued.")
+    except ApprovalTimeoutError:
+        print("  No decision within 10 minutes. The refund was not issued.")
+    else:
+        print("  Approved. Resuming the agent.")
+        recorder.tool_end(tool_output="Refund of $49.99 issued for order #1234")
+        print("  Refund issued.")
 ```
 
 Save the file.
@@ -297,12 +320,13 @@ Agent decided to charge the card. Checking containment policy...
     --tenant dev-abc123xy.us.auth0.com \
     --audience https://air.yourdomain.com \
     --client-id GszbWqSkD65eUjv7FrRWYO4IkmGWdd4y \
+    --signing-key-file demo-chain.key \
     --device
 ```
 
 If you see the `AGENT HALTED` message with the full `air approve` command, Step 4 is complete.
 
-**Do not close this terminal window.** Open a new one for the next step.
+**Do not close this terminal window.** The agent is halted and waiting for your decision. Open a new terminal for the next step.
 
 > **If you see an error instead:** Check that you replaced all three placeholder values in the file and that there are no extra spaces or quotes around them.
 
@@ -315,10 +339,23 @@ If you see the `AGENT HALTED` message with the full `air approve` command, Step 
 3. Copy the entire `air approve ...` command that was printed in Step 4
 4. Paste it and press Enter
 
-The CLI will print something like:
+Before anyone signs in, the CLI checks that the chain verifies and shows you exactly what you are approving:
 
 ```
-[AIR v1.0.0] Starting OAuth 2.0 Device Authorization Grant
+You are approving a halted action
+  Challenge   a1b2c3d4-e5f6-...
+  Tool        charge_card
+  Arguments   {"amount": -49.99, "reason": "refund"}
+  Why halted  action {'tool': 'charge_card', ...} matches step-up rule {'tool': 'charge_card'}
+  ...
+
+Approve this action? [y/N]:
+```
+
+Type `y` and press Enter. (To refuse instead, run the same command with `--deny`.) The CLI then prints something like:
+
+```
+[AIR v1.4.0] Starting OAuth 2.0 Device Authorization Grant
   Auth0 tenant: dev-abc123xy.us.auth0.com
 
 On any device, open:
@@ -345,14 +382,25 @@ After you authenticate in the browser, go back to your terminal. You should see:
 ```
   Approved (after 12.3s).
   Verified token from you@example.com (https://dev-abc123xy.us.auth0.com/)
-  HUMAN_APPROVAL appended to demo-chain.jsonl
+  HUMAN_APPROVAL (approve) appended to demo-chain.jsonl
 ```
 
-If you see `HUMAN_APPROVAL appended`, the Auth0 integration is working. A cryptographically signed record proving your identity has been added to the forensic chain.
+Now look at the first terminal. The agent picked up your approval and finished:
+
+```
+  Approved. Resuming the agent.
+  Refund issued.
+```
+
+If you see both, the Auth0 integration is working. A signed record of your verified identity, bound to the exact action you approved, is now part of the forensic chain.
 
 > **If you see `unauthorized_client`:** Go back to Step 3b and make sure Device Code is enabled in Grant Types.
 >
 > **If you see `Token verification failed`:** Check that `--audience` matches your API Identifier from Step 3c exactly.
+>
+> **If you see `not the chain's authorized key`:** Run `air approve` from the same folder as the demo so `--signing-key-file demo-chain.key` points at the key the demo created.
+>
+> **If you see `chain does not verify`:** Delete `demo-chain.jsonl` (keep `demo-chain.key`) and run the demo again. Each run must start a fresh chain file.
 
 ---
 
@@ -369,7 +417,7 @@ air trace demo-chain.jsonl
 You should see:
 
 ```
-[Chain verified] 5 signatures valid.
+[Chain verified] 6 signatures valid.
 ```
 
 The output includes the `HUMAN_APPROVAL` record showing who approved the action, when, and which Auth0 tenant verified their identity.
@@ -391,16 +439,20 @@ AIR HALTED the agent (it cannot proceed)
     |
 You ran "air approve --device" in another terminal
     |
+AIR showed you the halted action and you confirmed it
+    |
 Auth0 authenticated you (you logged in via the browser)
     |
 AIR verified the Auth0 token against your tenant's public keys
     |
-AIR recorded a signed HUMAN_APPROVAL in the chain
+AIR signed a HUMAN_APPROVAL onto the chain, bound to that exact action
+    |
+The waiting agent verified the approval itself and resumed
     |
 The chain now proves: who approved it, when, and what for
 ```
 
-No one can alter this record after the fact. Not you, not Vindicara, not the agent. The proof is cryptographic.
+The chain is tamper-evident: if anyone, including you, Vindicara, or the agent, alters this record after the fact, the signatures stop verifying and `air trace` reports it.
 
 ---
 

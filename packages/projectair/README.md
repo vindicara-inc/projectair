@@ -160,7 +160,7 @@ Halt the agent before a high-stakes action runs. Require an authenticated human 
 ```python
 from airsdk import AIRRecorder
 from airsdk.containment import (
-    Auth0Verifier, ContainmentPolicy, StepUpRequiredError,
+    Auth0Verifier, BlockedActionError, ContainmentPolicy, StepUpRequiredError,
 )
 
 policy = ContainmentPolicy(
@@ -194,6 +194,20 @@ except StepUpRequiredError as e:
     # Action resumes; HUMAN_APPROVAL record carries the verified Auth0 claims
     # plus the signed JWT for offline re-verification.
 ```
+
+When the approver is not inside the agent's process, the agent waits instead (beta):
+
+```python
+except StepUpRequiredError as e:
+    try:
+        recorder.wait_for_approval(e.challenge_id, timeout=600)  # resumes on approve
+    except BlockedActionError:
+        ...  # a human denied it; the action never runs
+```
+
+`wait_for_approval` picks up a decision from two places. One is `air approve` run by an operator in another terminal. The other is Flightdeck, through the AIR Cloud relay, when the recorder mirrors to AIR Cloud. Either way the agent re-verifies the approver's token against your IdP itself. Each token resolves exactly one challenge, and the decision names the exact halted record. AIR Cloud only relays the token: it cannot mint one your verifier accepts, so it cannot forge an approval.
+
+`air approve` shows the operator the halted action, why it halted, the steps before it, and the detector findings so far, then asks for confirmation (`--yes` for automation, `--deny` to refuse). It signs the decision with the chain's own key (`--signing-key-file` or `AIRSDK_SIGNING_KEY`), so the chain and its key custody stay intact.
 
 For headless agents, `air approve --device --client-id <id>` runs the OAuth 2.0 Device Authorization Grant from your terminal. The CLI prints a user code and verification URL. The operator authenticates on their phone. The CLI polls until done, then submits the approval.
 

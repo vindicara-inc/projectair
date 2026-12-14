@@ -196,6 +196,10 @@ class HumanApproval(BaseModel):
     # back-compat; set it (via AIRRecorder.approve(..., signature_meaning=))
     # to make the record a complete Part 11 electronic signature.
     meaning: SignatureMeaning | None = None
+    # Binds the approval to the exact halted TOOL_START the approver was
+    # shown. Optional for back-compat with approvals written before 1.4.0.
+    approved_step_id: str | None = None
+    approved_content_hash: str | None = None
 
 
 class AuditReview(BaseModel):

@@ -76,3 +76,20 @@ class ChallengeNotFoundError(ContainmentError):
     Either the challenge was never issued, was already approved/denied,
     or has expired. The recorder rejects the approval call.
     """
+
+
+class ApprovalTimeoutError(ContainmentError):
+    """No approval or denial arrived before ``wait_for_approval`` timed out.
+
+    The action stays halted and the challenge stays pending, so the caller
+    may wait again or give up. Nothing is written to the chain.
+    """
+
+
+class ApprovalSourceError(ContainmentError):
+    """An approval source could not be read this time (network, partial file).
+
+    Transient by definition: ``wait_for_approval`` logs it and polls again.
+    A decision that was read but does not verify raises
+    ``ApprovalInvalidError`` instead, which is never retried.
+    """

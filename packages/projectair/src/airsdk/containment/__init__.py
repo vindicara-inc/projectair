@@ -16,6 +16,11 @@ The package ships:
   by ``AIRRecorder.tool_start`` when a rule trips, plus
   :class:`ApprovalInvalidError` and :class:`ChallengeNotFoundError`
   raised by ``AIRRecorder.approve`` when a token is rejected.
+- ``AIRRecorder.wait_for_approval`` for an agent that halts and waits for
+  a decision made outside its process: ``air approve`` through the chain
+  file (``approval_sources.ChainFileApprovalSource``) or Flightdeck
+  through the AIR Cloud relay (``approval_sources.CloudApprovalSource``).
+  It raises :class:`ApprovalTimeoutError` when nothing arrives in time.
 
 The hosted approval router (challenge dispatch, tenant management,
 audit reports) lives in the commercial ``projectair-pro`` tier. The
@@ -36,6 +41,8 @@ from airsdk.containment.auth0_flows import (
 )
 from airsdk.containment.exceptions import (
     ApprovalInvalidError,
+    ApprovalSourceError,
+    ApprovalTimeoutError,
     BlockedActionError,
     ChallengeNotFoundError,
     ContainmentError,
@@ -56,6 +63,8 @@ from airsdk.containment.require_delegation import (
 
 __all__ = [
     "ApprovalInvalidError",
+    "ApprovalSourceError",
+    "ApprovalTimeoutError",
     "Auth0Claims",
     "Auth0DeviceFlowError",
     "Auth0Tenant",
