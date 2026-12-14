@@ -110,6 +110,9 @@ class SiteServerStack(Stack):
             redirect_http=False,
             certificate=certificate,
             protocol=elbv2.ApplicationProtocol.HTTPS,
+            # TLS 1.2 and 1.3 only. The construct's default listener policy
+            # still accepts TLS 1.0 and 1.1.
+            ssl_policy=elbv2.SslPolicy.RECOMMENDED_TLS,
             # No domain_name/domain_zone on purpose: do NOT auto-create the
             # vindicara.io A-record. The live record still points at CloudFront,
             # so the static site stays up. Verify this ALB at its own DNS first,
