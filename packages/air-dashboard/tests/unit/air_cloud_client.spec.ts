@@ -118,6 +118,18 @@ describe('AirCloudClient', () => {
 		await expect(client.whoami()).rejects.toMatchObject({ status: 401 });
 	});
 
+	it('listRuns sends GET /v1/runs with the session token and returns console links', async () => {
+		const url = `${DEFAULT_BASE_URL}/v1/runs?limit=200&offset=0`;
+		const { fetch: fetchImpl, calls } = stubFetch(
+			new Map([[url, { status: 200, body: { workspace_id: 'ws', count: 1, runs: [{ run_id: 's0', console_url: 'https://vindicara.io/flightdeck/runs/s0' }] } }]])
+		);
+		const client = new AirCloudClient({ sessionToken: 'sess', fetchImpl });
+		const page = await client.listRuns();
+		expect(calls[0]?.url).toBe(url);
+		expect(calls[0]?.headers['authorization']).toBe('Bearer sess');
+		expect(page.runs[0]?.console_url).toBe('https://vindicara.io/flightdeck/runs/s0');
+	});
+
 	it('loadCloudChain returns the records array from listCapsules', async () => {
 		const records = [
 			{ step_id: 'a' },

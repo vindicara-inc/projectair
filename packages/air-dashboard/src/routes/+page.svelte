@@ -15,7 +15,6 @@
   import { focusStore } from '$lib/stores/focus.svelte';
   import { modeStore } from '$lib/stores/mode.svelte';
   import { cloudSession } from '$lib/stores/cloud_session.svelte';
-  import { approvalStore } from '$lib/stores/approval.svelte';
   import { authStore } from '$lib/stores/auth.svelte';
   import { drawerStore } from '$lib/stores/drawer.svelte';
   import { runDetectors } from '$lib/detectors';
@@ -25,6 +24,7 @@
   import type { IncidentVM } from '$lib/agents/derive';
   import type { FindingTemplate } from '$lib/templates/types';
   import type { AgDRRecord } from '$lib/agdr/types';
+  import { pendingChallenges, withRunLinks } from '$lib/agdr/challenges';
   import { base } from '$app/paths';
 
   // --- Local state ---
@@ -41,7 +41,10 @@
   const records = $derived(replayStore.emitted as AgDRRecord[]);
   const hasData = $derived(records.length > 0);
   const recordCount = $derived(records.length);
-  const pendingIndices = $derived(new Set(approvalStore.pending.map(p => p.recordIndex)));
+  // Only real challenges (blocked tool_start with a challenge_id) that no later
+  // human_approval resolves. Deciding happens in Flightdeck or `air approve`.
+  const challenges = $derived(withRunLinks(pendingChallenges(records, findingsStore.all), records, cloudSession.runConsoleUrls));
+  const pendingIndices = $derived(new Set(challenges.map(c => c.recordIndex)));
   const agents = $derived(buildFleet(records, findingsStore.all, pendingIndices));
   const edges = $derived(buildEdges(records));
   const incidents = $derived(buildIncidents(findingsStore.all, records, templateMap));
@@ -52,7 +55,7 @@
       ? Math.round((verifiedCount / verifierStore.entries.length) * 1000) / 10
       : hasData ? 100 : 0
   );
-  const haltedCount = $derived(approvalStore.pending.length);
+  const haltedCount = $derived(challenges.length);
   const criticalCount = $derived(findingsStore.all.filter(f => f.severity === 'critical').length);
   const highCount = $derived(findingsStore.all.filter(f => f.severity === 'high').length);
   const mediumCount = $derived(findingsStore.all.filter(f => f.severity === 'medium').length);
@@ -77,13 +80,6 @@
     incidents.map(i => ({ ...i, finding: i.detector, toolName: i.toolName ?? '' }))
   );
 
-  const approvalItems = $derived(approvalStore.pending.map(p => ({
-    id: p.record.step_id,
-    agent: agents.find(a => records[p.recordIndex] !== undefined)?.id ?? 'unknown',
-    description: `access ${p.record.payload?.tool_name ?? 'resource'}`,
-    policy: 'High-Privilege Action',
-  })));
-
   // --- Incident selection (opens drawer) ---
   function selectIncident(inc: IncidentVM): void {
     focusStore.select(inc.stepIndex);
@@ -100,7 +96,7 @@
   }
 
   function resetAll(): void {
-    verifierStore.reset(); findingsStore.reset(); approvalStore.reset();
+    verifierStore.reset(); findingsStore.reset();
     focusStore.clear(); replayStore.reset(); lastDetectorRunSize = 0;
   }
 
@@ -118,16 +114,7 @@
     if (emitted.length !== lastDetectorRunSize) {
       lastDetectorRunSize = emitted.length;
       findingsStore.reset();
-      if (emitted.length === 0) approvalStore.reset();
-      else {
-        findingsStore.add(runDetectors(emitted, null));
-        for (let i = 0; i < emitted.length; i++) {
-          const rec = emitted[i]!;
-          if (rec.kind !== 'tool_start') continue;
-          if (findingsStore.forStep(i).some(f => f.severity === 'critical' || f.severity === 'high'))
-            approvalStore.addPending(rec, i);
-        }
-      }
+      if (emitted.length > 0) findingsStore.add(runDetectors(emitted, null));
     }
     void _records;
   });
@@ -150,6 +137,7 @@
       const chain = await cloudSession.loadCurrentChain({ limit: 1000 });
       resetAll();
       replayStore.load(chain, 'cloud'); replayStore.play();
+      void cloudSession.loadRunLinks();
       cloudSession.startStream((record) => {
         replayStore.emitted = [...replayStore.emitted, record];
         replayStore.currentIndex = replayStore.emitted.length - 1;
@@ -178,7 +166,7 @@
           <span class="neon-text-cyan text-2xl">&#9678;</span>
         </div>
         <h2 class="text-lg font-semibold mb-2">No live data</h2>
-        <p class="text-white/40 text-sm mb-6">Connect to AIR Cloud or load a scenario.</p>
+        <p class="text-white text-sm mb-6">Connect to AIR Cloud or load a scenario.</p>
         {#if cloudSession.status === 'disconnected' || cloudSession.status === 'error'}
           <button onclick={() => authStore.login()} class="w-full py-3 mb-4 text-sm font-medium transition-all"
             style="background: rgba(34,211,238,0.1); border: 1px solid rgba(34,211,238,0.3); color: var(--color-nebula-accent);">
@@ -188,7 +176,7 @@
         <div class="flex flex-wrap gap-2 justify-center">
           {#each SCENARIOS as sc (sc.id)}
             <button onclick={() => loadLocalScenario(sc.id)} class="px-3 py-1.5 text-xs transition-all hover:bg-white/5"
-              style="border: 1px solid rgba(168,85,247,0.2); color: rgba(168,85,247,0.7);" title={sc.description}>
+              style="border: 1px solid rgba(168,85,247,0.2); color: #e9d5ff;" title={sc.description}>
               {sc.label}
             </button>
           {/each}
@@ -200,7 +188,7 @@
     <div class="absolute inset-0 flex items-center justify-center z-20">
       <div class="flex items-center gap-3">
         <div class="w-3 h-3 rounded-full animate-pulse" style="background:#22d3ee; box-shadow:0 0 12px rgba(34,211,238,0.5);"></div>
-        <span class="text-sm text-white/60 font-mono">Loading...</span>
+        <span class="text-sm text-white font-mono">Loading...</span>
       </div>
     </div>
   {:else}
@@ -247,9 +235,7 @@
                 if (inc) selectIncident(inc);
               }} />
           {:else}
-            <SecureTab {approvalItems}
-              onApprove={(id) => { const i = approvalStore.pending.find(p => p.record.step_id === id); if (i) approvalStore.approve(i.recordIndex, 'operator'); }}
-              onDeny={(id) => { const i = approvalStore.pending.find(p => p.record.step_id === id); if (i) approvalStore.deny(i.recordIndex, 'Denied'); }} />
+            <SecureTab {challenges} />
           {/if}
         </div>
       </div>
@@ -280,9 +266,7 @@
 
   <!-- Approval inbox modal -->
   {#if showApprovalInbox}
-    <ApprovalInbox items={approvalItems} onClose={() => showApprovalInbox = false}
-      onApprove={(id) => { const i = approvalStore.pending.find(p => p.record.step_id === id); if (i) approvalStore.approve(i.recordIndex, 'operator'); }}
-      onDeny={(id) => { const i = approvalStore.pending.find(p => p.record.step_id === id); if (i) approvalStore.deny(i.recordIndex, 'Denied'); }} />
+    <ApprovalInbox items={challenges} onClose={() => showApprovalInbox = false} />
   {/if}
 
   {#if showSettings}

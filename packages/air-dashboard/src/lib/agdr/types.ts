@@ -1,5 +1,5 @@
 /**
- * AgDR record types — TypeScript mirror of `airsdk.types`.
+ * AgDR record types: TypeScript mirror of `airsdk.types`.
  *
  * AgDR is the on-disk format Project AIR writes for every agent step. The
  * public product term is "Signed Intent Capsule." Each record is content-
@@ -36,6 +36,28 @@ export interface AgDRPayload {
 	target_agent_id?: string;
 	message_content?: string;
 	message_id?: string;
+	// Layer 3 containment, on TOOL_START. blocked with a challenge_id is a
+	// step-up waiting on a human; blocked without one is a hard BLOCK.
+	blocked?: boolean | null;
+	blocked_reason?: string | null;
+	challenge_id?: string | null;
+	// Set when kind == 'human_approval'.
+	human_approval?: HumanApproval | null;
+	[extra: string]: unknown;
+}
+
+/** Mirror of `airsdk.types.HumanApproval`: the verified IdP decision. */
+export interface HumanApproval {
+	challenge_id: string;
+	decision: 'approve' | 'deny' | string;
+	approver_sub: string;
+	approver_email?: string | null;
+	issuer: string;
+	audience: string;
+	token_jti?: string | null;
+	issued_at: number;
+	expires_at: number;
+	signed_token: string;
 	[extra: string]: unknown;
 }
 
