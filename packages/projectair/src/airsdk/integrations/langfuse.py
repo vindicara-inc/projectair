@@ -63,7 +63,7 @@ capture policy it cannot be defeated by a field nobody remembered to name.
 
 Install with the optional extra::
 
-    pip install 'projectair[langfuse]'
+    pip install 'projectair[langfuse]' --index-url https://packages.vindicara.io/simple/
 """
 from __future__ import annotations
 
@@ -71,6 +71,7 @@ import contextlib
 import logging
 from typing import TYPE_CHECKING, Any
 
+from airsdk._install import LANGFUSE, pip_install
 from airsdk.integrations._langfuse_mapping import (
     CONTENT_FIELDS,
     EVENT_NAMES,
@@ -164,7 +165,7 @@ class LangfuseTransport:
             except ImportError as exc:  # pragma: no cover - import-guard path
                 raise RuntimeError(
                     "LangfuseTransport requires the langfuse package. "
-                    "Install it with: pip install 'projectair[langfuse]'"
+                    f"Install it with: {pip_install(LANGFUSE)}"
                 ) from exc
             client = get_client()
         self._client = client
