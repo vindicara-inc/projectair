@@ -92,11 +92,11 @@ def attest_cmd(
         typer.secho(f"\n[FAIL] {exc}", fg=typer.colors.RED, bold=True)
         raise typer.Exit(code=1) from exc
 
-    typer.secho(f"  nonce:          {attestation.nonce}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"  gpu_arch:       {attestation.gpu_arch}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"  claims_version: {attestation.claims_version}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"  rim_matched:    {attestation.rim_matched}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"  device EATs:    {len(attestation.device_eats)}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  nonce:          {attestation.nonce}")
+    typer.secho(f"  gpu_arch:       {attestation.gpu_arch}")
+    typer.secho(f"  claims_version: {attestation.claims_version}")
+    typer.secho(f"  rim_matched:    {attestation.rim_matched}")
+    typer.secho(f"  device EATs:    {len(attestation.device_eats)}")
     typer.echo(f"  detached EAT:\n{attestation.detached_eat}")
 
     if record is not None:

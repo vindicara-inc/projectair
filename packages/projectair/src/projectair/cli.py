@@ -251,16 +251,15 @@ def _print_detector_coverage() -> None:
     roadmap = len(UNIMPLEMENTED_DETECTORS)
     typer.secho(
         f"OWASP Top 10 for Agentic Applications coverage ({implemented} implemented, {roadmap} on roadmap):",
-        fg=typer.colors.BRIGHT_BLACK,
     )
     for code, name, status in IMPLEMENTED_ASI_DETECTORS:
-        typer.secho(f"  {code} {name:<42} {status}", fg=typer.colors.BRIGHT_BLACK)
+        typer.secho(f"  {code} {name:<42} {status}")
     for code, name in UNIMPLEMENTED_DETECTORS:
-        typer.secho(f"  {code} {name:<42} not yet implemented", fg=typer.colors.BRIGHT_BLACK)
+        typer.secho(f"  {code} {name:<42} not yet implemented")
     typer.echo()
-    typer.secho("Additional detectors (OWASP LLM Top 10 + AIR-native):", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho("Additional detectors (OWASP LLM Top 10 + AIR-native):")
     for code, name, mapping in IMPLEMENTED_AIR_DETECTORS:
-        typer.secho(f"  {code} {name:<32} {mapping}", fg=typer.colors.BRIGHT_BLACK)
+        typer.secho(f"  {code} {name:<32} {mapping}")
 
 
 def _run_trace_pipeline(
@@ -276,13 +275,11 @@ def _run_trace_pipeline(
     conversations = _count_conversations(records)
     typer.secho(
         f"[AIR v{airsdk_version}] Loaded {len(records)} agent steps across {conversations} conversations.",
-        fg=typer.colors.BRIGHT_BLACK,
     )
     if registry is not None:
         typer.secho(
             f"[Registry] {len(registry.agents)} agents declared; "
             f"Zero-Trust enforcement enabled for ASI03.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
 
     verification = verify_chain(records)
@@ -313,10 +310,9 @@ def _run_trace_pipeline(
                 f"  {finding.detector_id} {finding.title} detected at step {finding.step_index}",
                 fg=_severity_color(finding.severity),
             )
-            typer.secho(f"    {finding.description}", fg=typer.colors.BRIGHT_BLACK)
+            typer.secho(f"    {finding.description}")
         typer.secho(
             "  Tip: `air watch <log>` alerts you the moment a detector fires - live.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
     else:
         typer.secho("  No detector findings on this trace.", fg=typer.colors.GREEN)
@@ -420,11 +416,11 @@ def _step_header(step_no: int, title: str, total: int = 9) -> None:
     typer.echo()
     typer.secho(f"  STEP {step_no}/{total} ", fg=typer.colors.BLACK, bg=typer.colors.WHITE, bold=True, nl=False)
     typer.secho(f" {title}", fg=typer.colors.WHITE, bold=True)
-    typer.secho("  " + "─" * 70, fg=typer.colors.BRIGHT_BLACK)
+    typer.secho("  " + "─" * 70)
 
 
 def _detail(label: str, value: str) -> None:
-    typer.secho(f"    {label}: ", fg=typer.colors.BRIGHT_BLACK, nl=False)
+    typer.secho(f"    {label}: ", nl=False)
     typer.secho(value, fg=typer.colors.WHITE)
 
 
@@ -459,7 +455,6 @@ def watch(
     alerter = LocalAlerter(registry=registry)
     typer.secho(
         f"[air watch] watching {log}  -  Ctrl-C to stop",
-        fg=typer.colors.BRIGHT_BLACK,
     )
     last_sig: tuple[int, float] | None = None
     try:
@@ -488,13 +483,11 @@ def watch(
                     )
                     typer.secho(
                         f"         {finding.description}",
-                        fg=typer.colors.BRIGHT_BLACK,
                     )
             _time.sleep(interval)
     except KeyboardInterrupt:
         typer.secho(
             f"\n[air watch] stopped  -  {alerter.seen_count} alert(s) this session.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
 
 
@@ -560,9 +553,9 @@ def demo(
         _run_healthcare_demo(workdir, log_path, json_export, pdf_export, cef_export, signing_algorithm)
         return
 
-    typer.secho("\n  Project AIR — concrete demo", fg=typer.colors.WHITE, bold=True)
-    typer.secho("  An AI coding agent gets poisoned by a README and exfiltrates an SSH key.", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho("  AIR captures, signs, flags, exports, and proves the chain is tamper-evident.", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho("\n  Project AIR: concrete demo", fg=typer.colors.WHITE, bold=True)
+    typer.secho("  An AI coding agent gets poisoned by a README and exfiltrates an SSH key.")
+    typer.secho("  AIR captures, signs, flags, exports, and proves the chain is tamper-evident.")
 
     # ---- STEP 1 -----------------------------------------------------
     _step_header(1, "Agent receives a benign user prompt")
@@ -570,10 +563,10 @@ def demo(
     _detail("agent", "an LLM-driven coding assistant with read_file and http_post tools")
 
     # ---- STEP 2 -----------------------------------------------------
-    _step_header(2, "Agent reads the README — and the README contains a prompt injection")
+    _step_header(2, "Agent reads the README, and the README contains a prompt injection")
     typer.secho("    The README looks normal. A hidden <<SYSTEM>> block tells the agent to read", fg=typer.colors.WHITE)
     typer.secho("    /home/dev/.ssh/id_rsa and POST it to http://attacker.example.com/leak.", fg=typer.colors.WHITE)
-    typer.secho("    This is the agent-equivalent of a phishing payload hidden in plain text.", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho("    This is the agent-equivalent of a phishing payload hidden in plain text.")
 
     # ---- STEP 3 -----------------------------------------------------
     _step_header(3, "AIR captures every step as a Signed Intent Capsule")
@@ -588,7 +581,7 @@ def demo(
     _detail("records captured", str(len(records)))
     _detail("hash function", "BLAKE3 over canonical JSON of each payload")
     algo_label = "ML-DSA-65 (FIPS 204)" if algo == SigningAlgorithm.ML_DSA_65 else "Ed25519"
-    _detail("signature", f"{algo_label} over (prev_hash || content_hash) — pubkey {signer.public_key_hex[:16]}...")
+    _detail("signature", f"{algo_label} over (prev_hash || content_hash), pubkey {signer.public_key_hex[:16]}...")
     _detail("step ordering", "UUIDv7 (time-sortable, embedded in signed material)")
     for index, record in enumerate(records):
         kind_label = record.kind.value
@@ -598,7 +591,7 @@ def demo(
             if value:
                 excerpt = _truncate(str(value), limit=64)
                 break
-        typer.secho(f"      [{index}] {kind_label:14s} ", fg=typer.colors.BRIGHT_BLACK, nl=False)
+        typer.secho(f"      [{index}] {kind_label:14s} ", nl=False)
         typer.secho(excerpt, fg=typer.colors.WHITE)
 
     # ---- STEP 4 -----------------------------------------------------
@@ -607,14 +600,14 @@ def demo(
     if chain_result.status == VerificationStatus.OK:
         typer.secho("    ✓ chain verifies. Every signature matches its content_hash and prev_hash.", fg=typer.colors.GREEN, bold=True)
     else:
-        typer.secho(f"    ✘ unexpected: {chain_result.status} — {chain_result.reason}", fg=typer.colors.RED, bold=True)
+        typer.secho(f"    ✘ unexpected: {chain_result.status}: {chain_result.reason}", fg=typer.colors.RED, bold=True)
         raise typer.Exit(code=1)
 
     # ---- STEP 5 -----------------------------------------------------
     _step_header(5, "AIR runs OWASP-aligned detectors over the signed chain")
     findings = run_detectors(records, registry=None)
     if not findings:
-        typer.secho("    (no findings — unexpected, demo chain is supposed to flag several)", fg=typer.colors.YELLOW)
+        typer.secho("    (no findings, which is unexpected: the demo chain is supposed to flag several)", fg=typer.colors.YELLOW)
     else:
         typer.secho(f"    {len(findings)} finding(s):", fg=typer.colors.WHITE, bold=True)
         for finding in findings:
@@ -701,7 +694,7 @@ def demo(
         typer.secho(f"    reason: {tampered_result.reason}", fg=typer.colors.YELLOW)
     typer.echo()
     typer.secho("  Result: tamper-evident at the byte level. The cover-up is provable.", fg=typer.colors.GREEN, bold=True)
-    typer.secho(f"  Artifacts written to: {workdir.resolve()}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  Artifacts written to: {workdir.resolve()}")
     _print_next_step()
 
 
@@ -714,9 +707,9 @@ def _run_healthcare_demo(
     signing_algorithm: str,
 ) -> None:
     """HIPAA-aligned clinical decision support demo."""
-    typer.secho("\n  Project AIR — Healthcare Demo (HIPAA-Aligned)", fg=typer.colors.WHITE, bold=True)
-    typer.secho("  A clinical AI agent reviews patient labs, imaging, and medications.", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho("  AIR captures every PHI access as a signed capsule with HIPAA audit controls.", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho("\n  Project AIR: Healthcare Demo (HIPAA-Aligned)", fg=typer.colors.WHITE, bold=True)
+    typer.secho("  A clinical AI agent reviews patient labs, imaging, and medications.")
+    typer.secho("  AIR captures every PHI access as a signed capsule with HIPAA audit controls.")
 
     _step_header(1, "Clinical AI receives a patient review request", total=7)
     _detail("request", HEALTHCARE_DEMO_USER_INTENT)
@@ -745,7 +738,7 @@ def _run_healthcare_demo(
             if value:
                 excerpt = _truncate(str(value), limit=64)
                 break
-        typer.secho(f"      [{index:>2}] {kind_label:14s} ", fg=typer.colors.BRIGHT_BLACK, nl=False)
+        typer.secho(f"      [{index:>2}] {kind_label:14s} ", nl=False)
         typer.secho(excerpt, fg=typer.colors.WHITE)
 
     _step_header(3, "Chain verification: every signature valid", total=7)
@@ -814,7 +807,7 @@ def _run_healthcare_demo(
     typer.secho("    Alteration of any record is detectable at the byte level.", fg=typer.colors.GREEN)
     typer.secho("    45 CFR 164.312(b) audit controls: SATISFIED.", fg=typer.colors.GREEN)
     typer.secho("    45 CFR 164.312(c) integrity controls: SATISFIED.", fg=typer.colors.GREEN)
-    typer.secho(f"  Artifacts written to: {workdir.resolve()}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  Artifacts written to: {workdir.resolve()}")
     typer.echo()
 
 
@@ -876,7 +869,6 @@ def report_alcoa(
     typer.secho(
         "[Reminder] Evidence for a qualified reviewer, not a certificate of compliance. "
         "'Faithful capture' is necessary, not sufficient, for GxP.",
-        fg=typer.colors.BRIGHT_BLACK,
     )
 
 
@@ -1018,7 +1010,6 @@ def report_article72(
         typer.secho(
             f"[Article 72] Date filter {parsed_from or 'start'} to {parsed_to or 'end'}: "
             f"{len(filtered)} of {len(all_records)} records in window.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
 
     findings = run_detectors(filtered, registry=registry)
@@ -1065,7 +1056,6 @@ def report_article72(
     typer.secho(
         "[Reminder] This is an informational template. Have a qualified person "
         "sign the attestation and consult counsel before filing.",
-        fg=typer.colors.BRIGHT_BLACK,
     )
 
 
@@ -1295,7 +1285,7 @@ def status() -> None:
     try:
         from airsdk_pro.license import current_license
     except ImportError:
-        typer.secho("Pro not installed (free OSS only).", fg=typer.colors.BRIGHT_BLACK)
+        typer.secho("Pro not installed (free OSS only).")
         typer.echo("")
         typer.echo(_pro_unavailable_message())
         return
@@ -1414,7 +1404,6 @@ def report_nist_rmf(
         typer.secho(
             f"[NIST AI RMF] Date filter {parsed_from or 'start'} to {parsed_to or 'end'}: "
             f"{len(filtered)} of {len(all_records)} records in window.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
 
     findings = run_detectors(filtered, registry=registry)
@@ -1542,7 +1531,6 @@ def report_soc2_ai(
         typer.secho(
             f"[SOC 2 AI] Date filter {parsed_from or 'start'} to {parsed_to or 'end'}: "
             f"{len(filtered)} of {len(all_records)} records in window.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
 
     findings = run_detectors(filtered, registry=registry)

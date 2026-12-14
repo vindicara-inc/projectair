@@ -46,7 +46,7 @@ def verify_intent_cmd(
         f"[AIR v{airsdk_version}] Structural Verification (experimental)",
         fg=typer.colors.WHITE, bold=True,
     )
-    typer.secho(f"  Chain: {chain}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  Chain: {chain}")
 
     records = load_chain(chain)
     delegation_policy = (
@@ -70,7 +70,7 @@ def _render_result(result: IntentVerificationResult) -> None:
     color = _verdict_color[result.verdict]
 
     typer.secho(f"  Intent:  {result.intent or '(none)'}", fg=typer.colors.WHITE)
-    typer.secho(f"  Source:  {result.intent_source.value}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  Source:  {result.intent_source.value}")
     typer.secho(
         f"  Verdict: {result.verdict.value.upper()}",
         fg=color, bold=True,
@@ -88,7 +88,6 @@ def _render_result(result: IntentVerificationResult) -> None:
     typer.echo()
     typer.secho(
         f"  {result.checked_steps} actionable steps checked out of {result.total_steps} total.",
-        fg=typer.colors.BRIGHT_BLACK,
     )
 
 
@@ -108,8 +107,8 @@ def _render_violation(v: Violation) -> None:
     )
     typer.secho(f"    Step:     #{v.step_index}", fg=typer.colors.WHITE)
     typer.secho(f"    Evidence: {v.evidence}", fg=typer.colors.WHITE)
-    typer.secho(f"    Expected: {v.expected}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"    Actual:   {v.actual}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"    Expected: {v.expected}")
+    typer.secho(f"    Actual:   {v.actual}")
     if v.causal_path:
         path_str = " -> ".join(f"#{o}" for o in v.causal_path)
         typer.secho(f"    Path:     {path_str}", fg=typer.colors.CYAN)

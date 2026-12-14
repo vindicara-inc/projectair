@@ -71,7 +71,7 @@ def anchor_cmd(
         return
 
     payload = anchor_record.payload
-    typer.secho(f"  chain root:   {payload.anchored_chain_root}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  chain root:   {payload.anchored_chain_root}")
     if payload.rfc3161:
         typer.secho(f"  RFC 3161:     OK at {payload.rfc3161.timestamp_iso}", fg=typer.colors.GREEN)
     if payload.rekor:
@@ -108,7 +108,7 @@ def verify_public_cmd(
 ) -> None:
     """Verify a chain using only public infrastructure (no Vindicara calls)."""
     typer.secho(f"[AIR v{airsdk_version}] Public verification of {chain}", fg=typer.colors.WHITE, bold=True)
-    typer.secho("  Using only TSA roots bundled with the SDK and the public Sigstore Rekor.", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho("  Using only TSA roots bundled with the SDK and the public Sigstore Rekor.")
     records = load_chain(chain)
     chain_result = verify_chain(records)
     if chain_result.status != VerificationStatus.OK:
