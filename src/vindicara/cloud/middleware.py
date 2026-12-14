@@ -10,7 +10,11 @@ Accepts two credential forms on protected routes:
 
 On success ``request.state.workspace_id``, ``request.state.api_key_id``,
 and ``request.state.role`` are set so downstream routes scope their
-queries to the right tenant. On failure the request is rejected with 401
+queries to the right tenant. ``request.state.auth_kind`` says which
+credential authenticated (``AUTH_KIND_API_KEY`` or ``AUTH_KIND_SESSION``)
+and ``request.state.session_sub`` carries the signed-in identity's subject
+for session tokens (``None`` for API keys), so routes that need a human,
+not a machine credential, can tell the two apart. On failure the request is rejected with 401
 before it touches a route.
 
 Routes that are public (health, OpenAPI docs) are listed in
@@ -66,6 +70,9 @@ LEGACY_API_KEY_HEADER = "X-Vindicara-Key"
 # when no admin token is configured.
 ADMIN_GATED_ROUTES: frozenset[tuple[str, str]] = frozenset({("POST", "/v1/workspaces")})
 
+AUTH_KIND_API_KEY = "api_key"
+AUTH_KIND_SESSION = "session"
+
 
 class AirCloudAuthMiddleware(BaseHTTPMiddleware):
     """Authenticate every non-public AIR Cloud request.
@@ -116,6 +123,8 @@ class AirCloudAuthMiddleware(BaseHTTPMiddleware):
             request.state.workspace_id = api_key.workspace_id
             request.state.api_key_id = api_key.key_id
             request.state.role = api_key.role
+            request.state.auth_kind = AUTH_KIND_API_KEY
+            request.state.session_sub = None
         elif bearer_header.startswith("Bearer "):
             raw_token = bearer_header[7:]
             try:
@@ -125,6 +134,8 @@ class AirCloudAuthMiddleware(BaseHTTPMiddleware):
             request.state.workspace_id = claims.workspace_id
             request.state.api_key_id = claims.key_id
             request.state.role = claims.role
+            request.state.auth_kind = AUTH_KIND_SESSION
+            request.state.session_sub = claims.sub
         else:
             return JSONResponse(
                 {"detail": "missing X-API-Key or Authorization header"},
@@ -137,6 +148,8 @@ class AirCloudAuthMiddleware(BaseHTTPMiddleware):
 __all__ = [
     "ADMIN_GATED_ROUTES",
     "API_KEY_HEADER",
+    "AUTH_KIND_API_KEY",
+    "AUTH_KIND_SESSION",
     "UNAUTHED_PATHS",
     "AirCloudAuthMiddleware",
 ]

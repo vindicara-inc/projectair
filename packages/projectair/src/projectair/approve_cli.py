@@ -14,18 +14,27 @@ Three modes, picked by flag combination:
 
 All three end at the same point: ``recorder.approve(challenge_id, token)``
 verifies the token and unblocks the halted action on the chain.
+
+Before ``--token`` or ``--device`` submits anything, the CLI verifies the
+chain, shows the approver the halted action, the steps leading up to it,
+and the detector findings so far, and asks for confirmation (``--yes``
+skips the prompt for automation). The approval is signed with the chain's
+own key (``--signing-key-file`` or ``AIRSDK_SIGNING_KEY``), links to the
+chain's current head, and names the exact halted record it authorizes.
 """
 from __future__ import annotations
 
-import sys
+import os
 import time
 from pathlib import Path
 
 import typer
 
 from airsdk import __version__ as airsdk_version
+from airsdk.agdr import SigningKey, load_chain
 from airsdk.containment import (
     ApprovalInvalidError,
+    Auth0Claims,
     Auth0DeviceFlowError,
     Auth0Tenant,
     Auth0Verifier,
@@ -34,7 +43,16 @@ from airsdk.containment import (
     poll_device_token,
     start_device_flow,
 )
-from airsdk.recorder import AIRRecorder
+from airsdk.containment.challenge import (
+    ChallengeContext,
+    load_challenge_context,
+    token_jti_already_used,
+)
+from airsdk.containment.exceptions import ChallengeNotFoundError
+from airsdk.containment.operator_approval import append_operator_approval, check_operator_key
+from airsdk.recorder import resolve_signing_key
+from airsdk.types import HumanApproval, SignatureMeaning
+from projectair._approval_context import render_challenge
 
 
 def register(app: typer.Typer) -> None:
@@ -56,6 +74,9 @@ def approve_cmd(
     poll_timeout_seconds: float = typer.Option(300.0, "--poll-timeout", help="Max seconds to poll the token endpoint in --device mode."),
     jwks_uri: str | None = typer.Option(None, "--jwks-uri", help="Override the JWKS URI used for token verification (defaults to https://<tenant>/.well-known/jwks.json). Use for testing against a local IdP."),
     issuer: str | None = typer.Option(None, "--issuer", help="Override the expected issuer claim (defaults to https://<tenant>/). Use for testing."),
+    signing_key_file: Path | None = typer.Option(None, "--signing-key-file", exists=True, dir_okay=False, help="File holding the chain's signing key (PEM or hex seed). Defaults to AIRSDK_SIGNING_KEY. Never pass the key itself on the command line."),
+    deny: bool = typer.Option(False, "--deny", help="Record a signed denial instead of an approval; the halted action never runs."),
+    assume_yes: bool = typer.Option(False, "--yes", help="Skip the confirmation prompt after the halted action is shown (for automation)."),
 ) -> None:
     """Submit a Layer 3 step-up approval to a halted chain."""
     modes = [token is not None, use_device, print_authorize_url]
@@ -89,23 +110,48 @@ def approve_cmd(
         )
         typer.secho(f"\n[AIR v{airsdk_version}] Authorize URL:", fg=typer.colors.WHITE, bold=True)
         typer.echo(f"\n  {url}\n")
-        typer.secho("PKCE code_verifier (use when exchanging the code):", fg=typer.colors.BRIGHT_BLACK)
+        typer.secho("PKCE code_verifier (use when exchanging the code):")
         typer.echo(f"  {verifier_str}")
         typer.secho(
             "\nAfter the operator authenticates and your service swaps the code for a token, "
             "re-run with --token <jwt> to submit the approval.",
-            fg=typer.colors.BRIGHT_BLACK,
         )
         return
 
+    if use_device and client_id is None:
+        typer.secho("--device requires --client-id", fg=typer.colors.RED)
+        raise typer.Exit(code=2)
+
+    key = _load_signing_key(signing_key_file)
+    decision = "deny" if deny else "approve"
+    context = _review_challenge(chain, challenge_id, key, decision, assume_yes=assume_yes)
     if use_device:
-        if client_id is None:
-            typer.secho("--device requires --client-id", fg=typer.colors.RED)
-            raise typer.Exit(code=2)
         token = _run_device_flow(tenant, poll_timeout_seconds)
 
     assert token is not None
-    _submit_approval(chain, challenge_id, tenant, token, jwks_uri=jwks_uri, issuer=issuer)
+    _submit_approval(chain, context, decision, tenant, token, key, jwks_uri=jwks_uri, issuer=issuer)
+
+
+def _review_challenge(
+    chain: Path, challenge_id: str, signing_key: SigningKey, decision: str, *, assume_yes: bool
+) -> ChallengeContext:
+    """Show the approver what they are authorizing; refuse on any doubt.
+
+    Runs before anyone authenticates, so a bad chain or the wrong key
+    fails here rather than after the approver has signed in.
+    """
+    try:
+        records = load_chain(chain)
+        check_operator_key(records, signing_key)
+        context = load_challenge_context(records, challenge_id)
+    except (ApprovalInvalidError, ChallengeNotFoundError) as exc:
+        typer.secho(f"  Refusing to approve: {exc}", fg=typer.colors.RED, bold=True)
+        raise typer.Exit(code=1) from exc
+    render_challenge(context, decision)
+    if not assume_yes and not typer.confirm(f"{decision.capitalize()} this action?", default=False):
+        typer.secho("  Nothing recorded. The action stays halted.", fg=typer.colors.YELLOW)
+        raise typer.Exit(code=1)
+    return context
 
 
 def _run_device_flow(tenant: Auth0Tenant, poll_timeout_seconds: float) -> str:
@@ -114,7 +160,7 @@ def _run_device_flow(tenant: Auth0Tenant, poll_timeout_seconds: float) -> str:
         fg=typer.colors.WHITE,
         bold=True,
     )
-    typer.secho(f"  Auth0 tenant: {tenant.domain}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  Auth0 tenant: {tenant.domain}")
     auth = start_device_flow(tenant)
     typer.echo("")
     typer.secho("On any device, open:", fg=typer.colors.BRIGHT_WHITE)
@@ -124,12 +170,10 @@ def _run_device_flow(tenant: Auth0Tenant, poll_timeout_seconds: float) -> str:
     typer.echo("")
     typer.secho(
         f"  (or open this URL directly to skip the user-code prompt:\n  {auth.verification_uri_complete})",
-        fg=typer.colors.BRIGHT_BLACK,
     )
     typer.echo("")
     typer.secho(
         f"Polling for approval (timeout {poll_timeout_seconds:.0f}s)...",
-        fg=typer.colors.BRIGHT_BLACK,
     )
     start = time.monotonic()
     try:
@@ -149,15 +193,25 @@ def _run_device_flow(tenant: Auth0Tenant, poll_timeout_seconds: float) -> str:
 
 def _submit_approval(
     chain: Path,
-    challenge_id: str,
+    context: ChallengeContext,
+    decision: str,
     tenant: Auth0Tenant,
     token: str,
+    signing_key: SigningKey,
     *,
     jwks_uri: str | None = None,
     issuer: str | None = None,
 ) -> None:
+    """Verify the token and sign the approval onto the head of the chain.
+
+    This is the operator path: it runs in a different process from the
+    agent and shares only the chain file. It records the verified human
+    decision; it does not resume the halted agent. Nothing in the SDK
+    reads an approval back off the chain, so in-process resumption is
+    ``AIRRecorder.approve``.
+    """
     typer.secho(
-        f"\n[AIR v{airsdk_version}] Submitting approval for challenge {challenge_id}",
+        f"\n[AIR v{airsdk_version}] Submitting approval for challenge {context.challenge_id}",
         fg=typer.colors.WHITE,
         bold=True,
     )
@@ -166,68 +220,59 @@ def _submit_approval(
         audience=tenant.audience,
         jwks_uri=jwks_uri,
     )
-    # NOTE: AIRRecorder.approve resumes the halted action by re-emitting
-    # the original tool_start. ``air approve`` invoked from the CLI is
-    # the operator path, distinct from the agent-process path. The
-    # operator's recorder cannot resume the agent's action directly;
-    # what it CAN do is record the HUMAN_APPROVAL on the chain so the
-    # agent (when it next polls or is restarted) sees the approval and
-    # proceeds. v1: we still record the approval to the chain via a
-    # locally-constructed recorder pointed at the same log file. The
-    # chain captures the verified human decision; agents that already
-    # raised StepUpRequiredError pick up the approval on next start.
-    recorder = AIRRecorder(chain, auth0_verifier=verifier)
-    # No pending challenge in this process, so ``approve`` would refuse.
-    # For the CLI path we verify the token directly, append a
-    # HUMAN_APPROVAL record, and let the calling process resume.
     try:
         claims = verifier.verify(token)
+        if token_jti_already_used(load_chain(chain), claims.jti):
+            raise ApprovalInvalidError(
+                f"token jti {claims.jti!r} already approved another challenge; replayed tokens are rejected",
+            )
+        append_operator_approval(chain, _approval(context, decision, token, claims), signing_key)
     except ApprovalInvalidError as exc:
-        typer.secho(f"  Token verification failed: {exc}", fg=typer.colors.RED, bold=True)
+        typer.secho(f"  Approval refused: {exc}", fg=typer.colors.RED, bold=True)
         raise typer.Exit(code=1) from exc
-
-    _append_human_approval(recorder, challenge_id, token, claims)
     typer.secho(
         f"  Verified token from {claims.email or claims.sub} ({claims.issuer})",
         fg=typer.colors.GREEN,
     )
-    typer.secho(
-        f"  HUMAN_APPROVAL appended to {chain}",
-        fg=typer.colors.GREEN,
-    )
+    typer.secho(f"  HUMAN_APPROVAL ({decision}) appended to {chain}", fg=typer.colors.GREEN)
 
 
-def _append_human_approval(
-    recorder: AIRRecorder,
-    challenge_id: str,
-    token: str,
-    claims: object,  # Auth0Claims, but avoid a forward import dance for typer
-) -> None:
-    """Append a HUMAN_APPROVAL record without consuming a pending challenge.
-
-    The CLI flow runs in a different process from the agent that raised
-    StepUpRequiredError; only the chain on disk is shared. We bypass
-    ``recorder.approve``'s pending-challenge check and write the
-    approval record directly via the internal ``_emit`` so the agent
-    process can pick up the approval on its next chain reload.
-    """
-    from airsdk.types import HumanApproval, StepKind
-
-    auth0_claims = claims  # Auth0Claims
-    approval = HumanApproval(
-        challenge_id=challenge_id,
-        decision="approve",
-        approver_sub=auth0_claims.sub,  # type: ignore[attr-defined]
-        approver_email=auth0_claims.email,  # type: ignore[attr-defined]
-        issuer=auth0_claims.issuer,  # type: ignore[attr-defined]
-        audience=auth0_claims.audience,  # type: ignore[attr-defined]
-        token_jti=auth0_claims.jti,  # type: ignore[attr-defined]
-        issued_at=auth0_claims.issued_at,  # type: ignore[attr-defined]
-        expires_at=auth0_claims.expires_at,  # type: ignore[attr-defined]
+def _approval(context: ChallengeContext, decision: str, token: str, claims: Auth0Claims) -> HumanApproval:
+    # Part 11 meaning: approving signs the action off; denying takes
+    # responsibility for stopping it.
+    meaning = SignatureMeaning.RESPONSIBILITY if decision == "deny" else SignatureMeaning.APPROVAL
+    return HumanApproval(
+        challenge_id=context.challenge_id,
+        decision=decision,
+        meaning=meaning,
+        approver_sub=claims.sub,
+        approver_email=claims.email,
+        issuer=claims.issuer,
+        audience=claims.audience,
+        token_jti=claims.jti,
+        issued_at=claims.issued_at,
+        expires_at=claims.expires_at,
         signed_token=token,
+        approved_step_id=context.halted.step_id,
+        approved_content_hash=context.halted.content_hash,
     )
-    recorder._emit(
-        StepKind.HUMAN_APPROVAL,
-        {"challenge_id": challenge_id, "human_approval": approval},
-    )
-    sys.stdout.flush()
+
+
+def _load_signing_key(signing_key_file: Path | None) -> SigningKey:
+    """The chain's signing key, from ``--signing-key-file`` or ``AIRSDK_SIGNING_KEY``."""
+    raw = signing_key_file.read_text() if signing_key_file is not None else os.environ.get("AIRSDK_SIGNING_KEY")
+    if raw is None:
+        typer.secho(
+            "  The approval must be signed with the chain's signing key. "
+            "Pass --signing-key-file or set AIRSDK_SIGNING_KEY.",
+            fg=typer.colors.RED,
+            bold=True,
+        )
+        raise typer.Exit(code=2)
+    try:
+        key = resolve_signing_key(raw)
+    except ValueError as exc:
+        typer.secho(f"  Could not load the signing key: {exc}", fg=typer.colors.RED, bold=True)
+        raise typer.Exit(code=2) from exc
+    assert key is not None
+    return key

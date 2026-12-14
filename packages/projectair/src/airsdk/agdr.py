@@ -206,6 +206,22 @@ class Signer:
     def head_hash(self) -> str:
         return self._prev_hash
 
+    def adopt(self, record: AgDRRecord) -> None:
+        """Advance the head past ``record``, signed onto this chain elsewhere.
+
+        Used when another process (``air approve``) appended a record with
+        this same key. The record must link to the current head and carry
+        this signer's key; anything else would fork the chain.
+        """
+        if record.prev_hash != self._prev_hash:
+            raise ValueError(
+                f"record {record.step_id} does not link to the chain head "
+                f"(expected prev_hash {self._prev_hash}, got {record.prev_hash})",
+            )
+        if record.signer_key != self._signer_key_hex:
+            raise ValueError(f"record {record.step_id} is not signed by this chain's key")
+        self._prev_hash = record.content_hash
+
     def sign(self, kind: StepKind, payload: AgDRPayload | dict[str, Any]) -> AgDRRecord:
         if isinstance(payload, dict):
             payload = AgDRPayload.model_validate(payload)

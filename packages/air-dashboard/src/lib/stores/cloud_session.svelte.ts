@@ -1,5 +1,5 @@
 /**
- * AIR Cloud session store — holds the live ingest credentials used to swap
+ * AIR Cloud session store: holds the live ingest credentials used to swap
  * from bundled /scenarios/*.jsonl to a real workspace's chain. The session
  * lives in memory only: no localStorage. Credentials are obtained via SSO
  * token exchange on login and are dropped on disconnect or page unload.
@@ -24,6 +24,8 @@ class CloudSessionStore {
 	workspace = $state<CloudWorkspace | null>(null);
 	error = $state<string | null>(null);
 	client = $state<AirCloudClient | null>(null);
+	/** run_id -> the Flightdeck URL AIR Cloud reports for it (GET /v1/runs). */
+	runConsoleUrls = $state<Record<string, string>>({});
 	private sessionToken: string | null = null;
 	private streamHandle: StreamHandle | null = null;
 
@@ -72,6 +74,7 @@ class CloudSessionStore {
 		this.error = null;
 		this.client = null;
 		this.sessionToken = null;
+		this.runConsoleUrls = {};
 		roleStore.clear();
 	}
 
@@ -84,6 +87,21 @@ class CloudSessionStore {
 	stopStream(): void {
 		this.streamHandle?.close();
 		this.streamHandle = null;
+	}
+
+	/**
+	 * Best effort: learn where each run lives in Flightdeck so a halted action
+	 * can link to the screen where a person decides it. Failure leaves the
+	 * links empty and the dashboard falls back to the `air approve` command.
+	 */
+	async loadRunLinks(): Promise<void> {
+		if (!this.client) return;
+		try {
+			const page = await this.client.listRuns({ limit: 200 });
+			this.runConsoleUrls = Object.fromEntries(page.runs.map((r) => [r.run_id, r.console_url]));
+		} catch {
+			this.runConsoleUrls = {};
+		}
 	}
 
 	async loadCurrentChain(opts?: { limit?: number }): Promise<AgDRRecord[]> {

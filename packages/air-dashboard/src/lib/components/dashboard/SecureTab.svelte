@@ -4,25 +4,10 @@
   import { findingsStore } from '../../stores/findings.svelte.ts';
   import { verifierStore } from '../../stores/verifier.svelte.ts';
   import { cloudSession } from '../../stores/cloud_session.svelte.ts';
+  import type { QueuedChallenge } from '../../agdr/challenges.ts';
+  import ChallengeCard from './ChallengeCard.svelte';
 
-  interface ApprovalItem {
-    id: string;
-    agent: string;
-    description: string;
-    policy: string;
-    severity?: string;
-    timestamp?: string;
-  }
-
-  let {
-    approvalItems = [],
-    onApprove,
-    onDeny
-  }: {
-    approvalItems: ApprovalItem[];
-    onApprove?: (id: string) => void;
-    onDeny?: (id: string) => void;
-  } = $props();
+  let { challenges = [] }: { challenges: QueuedChallenge[] } = $props();
 
   let expandedVendor = $state<string | null>(null);
 
@@ -30,13 +15,6 @@
 
   function toggleExpand(id: string): void {
     expandedVendor = expandedVendor === id ? null : id;
-  }
-
-  function getSeverityClass(sev: string | undefined): string {
-    const s = (sev ?? 'Critical').toLowerCase();
-    if (s === 'critical') return 'badge-critical';
-    if (s === 'high') return 'badge-warning';
-    return 'badge-success';
   }
 
   function testConnection(vendor: SiemVendor): void {
@@ -127,7 +105,7 @@ h1{font-size:20px;border-bottom:2px solid #dc2626;padding-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
 th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}th{background:#f5f5f5;font-weight:600}
 @media print{body{padding:20px}}</style></head><body>
-<h1>AIR Forensic Export</h1><p style="color:#666;font-size:12px">Generated ${new Date().toISOString()}</p>
+<h1>AIR Forensic Export</h1><p style="color:#222;font-size:12px">Generated ${new Date().toISOString()}</p>
 <p>Records: ${records.length} | Findings: ${findings.length} | Integrity: ${integrity}%</p>
 ${findings.length > 0 ? `<table><thead><tr><th>Detector</th><th>Severity</th><th>Title</th><th>Step</th></tr></thead><tbody>${fRows}</tbody></table>` : '<p>No findings.</p>'}
 </body></html>`);
@@ -142,38 +120,12 @@ ${findings.length > 0 ? `<table><thead><tr><th>Detector</th><th>Severity</th><th
   <section class="glass-panel rounded-2xl p-4">
     <div class="flex items-center justify-between mb-3">
       <h3 class="hud-label">APPROVAL QUEUE</h3>
-      <span class="font-mono text-[10px] text-white/40">{approvalItems.length} PENDING</span>
+      <span class="font-mono text-[10px] text-white font-semibold">{challenges.length} WAITING</span>
     </div>
-    {#each approvalItems as item (item.id)}
-      <div class="glass-panel rounded-xl p-4 mb-2 border border-white/5">
-        <div class="flex justify-between items-start gap-3">
-          <div class="min-w-0">
-            <div class="font-mono text-[10px] text-white/40">AGENT {item.agent}</div>
-            <div class="text-sm font-medium text-white mt-1 leading-snug">{item.description}</div>
-            <div class="text-xs text-white/50 mt-1">Policy: <span class="font-mono">{item.policy}</span></div>
-          </div>
-          <div class="flex-shrink-0 text-right">
-            {#if item.severity}
-              <span class={getSeverityClass(item.severity)}>{item.severity}</span>
-            {/if}
-            {#if item.timestamp}
-              <div class="text-[10px] text-white/30 mt-1 font-mono">{item.timestamp}</div>
-            {/if}
-          </div>
-        </div>
-        <div class="flex gap-2 mt-3">
-          <button
-            onclick={() => onApprove?.(item.id)}
-            class="flex-1 py-2 text-xs font-semibold rounded-lg bg-teal-500/90 hover:bg-teal-400 text-white transition-all active:scale-95"
-          >Approve &amp; Sign</button>
-          <button
-            onclick={() => onDeny?.(item.id)}
-            class="flex-1 py-2 text-xs font-semibold rounded-lg bg-violet-600/90 hover:bg-violet-500 text-white transition-all active:scale-95"
-          >Deny &amp; Sign</button>
-        </div>
-      </div>
+    {#each challenges as item (item.challengeId)}
+      <div class="mb-2"><ChallengeCard {item} /></div>
     {:else}
-      <div class="text-center py-6 text-white/30 text-xs font-mono">No pending approvals</div>
+      <div class="text-center py-6 text-white text-xs font-mono">Nothing is waiting on a human</div>
     {/each}
   </section>
 
@@ -202,20 +154,20 @@ ${findings.length > 0 ? `<table><thead><tr><th>Detector</th><th>Severity</th><th
           >
             <span class="absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-transform {vendor.enabled ? 'translate-x-4' : 'translate-x-0'}"></span>
           </button>
-          <span class="text-xs font-medium text-white/80 flex-1">{vendor.name}</span>
+          <span class="text-xs font-medium text-white flex-1">{vendor.name}</span>
           <span class="w-2 h-2 rounded-full flex-shrink-0 {statusDot(vendor.lastStatus)}"></span>
-          <span class="text-white/30 text-xs transition-transform {expandedVendor === vendor.id ? 'rotate-180' : ''}">&#9662;</span>
+          <span class="text-white text-xs transition-transform {expandedVendor === vendor.id ? 'rotate-180' : ''}">&#9662;</span>
         </div>
         {#if expandedVendor === vendor.id}
           <div class="px-3 pt-2 pb-3 space-y-2 border-l border-white/5 ml-4 mt-1">
             {#each Object.keys(vendor.config) as field}
               <label class="block">
-                <span class="text-[10px] font-mono text-white/40 uppercase tracking-wider">{field}</span>
+                <span class="text-[10px] font-mono text-white uppercase tracking-wider">{field}</span>
                 <input
                   type={secretFields.has(field) ? 'password' : 'text'}
                   value={vendor.config[field]}
                   oninput={(e: Event) => siemStore.updateConfig(vendor.id, field, (e.target as HTMLInputElement).value)}
-                  class="w-full mt-0.5 px-2.5 py-1.5 rounded-md text-xs font-mono bg-black/40 border border-white/10 text-white/80 focus:border-cyan-400/40 focus:outline-none transition-colors"
+                  class="w-full mt-0.5 px-2.5 py-1.5 rounded-md text-xs font-mono bg-black/40 border border-white/10 text-white focus:border-cyan-400/40 focus:outline-none transition-colors"
                   placeholder={field}
                 />
               </label>
@@ -223,12 +175,12 @@ ${findings.length > 0 ? `<table><thead><tr><th>Detector</th><th>Severity</th><th
             <div class="flex gap-2 mt-1">
               <button
                 onclick={() => testConnection(vendor)}
-                class="flex-1 py-1.5 text-[10px] font-semibold tracking-wider uppercase rounded-md border border-cyan-400/20 text-cyan-400/80 hover:bg-cyan-400/10 hover:border-cyan-400/40 transition-all"
+                class="flex-1 py-1.5 text-[10px] font-semibold tracking-wider uppercase rounded-md border border-cyan-400/20 text-cyan-300 hover:bg-cyan-400/10 hover:border-cyan-400/40 transition-all"
                 disabled={vendor.lastStatus === 'testing'}
               >{vendor.lastStatus === 'testing' ? 'Testing...' : 'Test Connection'}</button>
               <button
                 onclick={() => pushToVendor(vendor)}
-                class="flex-1 py-1.5 text-[10px] font-semibold tracking-wider uppercase rounded-md border border-violet-400/20 text-violet-400/80 hover:bg-violet-400/10 hover:border-violet-400/40 transition-all"
+                class="flex-1 py-1.5 text-[10px] font-semibold tracking-wider uppercase rounded-md border border-violet-400/20 text-violet-300 hover:bg-violet-400/10 hover:border-violet-400/40 transition-all"
                 disabled={vendor.lastStatus === 'pushing' || findingsStore.all.length === 0}
               >{vendor.lastStatus === 'pushing' ? 'Pushing...' : 'Push Findings'}</button>
             </div>
@@ -263,12 +215,12 @@ ${findings.length > 0 ? `<table><thead><tr><th>Detector</th><th>Severity</th><th
         <button onclick={exportPDF}
           class="w-full py-2.5 text-xs font-semibold rounded-lg bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 hover:bg-indigo-500/20 hover:border-indigo-400/40 transition-all active:scale-[0.98]"
         >Export PDF</button>
-        <span class="text-[10px] text-white/30 font-mono mt-1 text-center">
+        <span class="text-[10px] text-white font-mono mt-1 text-center">
           {replayStore.emitted.length} records, {findingsStore.all.length} findings
         </span>
       </div>
     {:else}
-      <div class="text-center py-4 text-white/30 text-xs font-mono">Load a chain to enable exports</div>
+      <div class="text-center py-4 text-white text-xs font-mono">Load a chain to enable exports</div>
     {/if}
   </section>
 </div>

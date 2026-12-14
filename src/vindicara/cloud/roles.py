@@ -38,6 +38,7 @@ class Capability(StrEnum):
     READ_WORKSPACE = "read_workspace"
     READ_CAPSULES = "read_capsules"
     WRITE_CAPSULES = "write_capsules"
+    APPROVE_ACTIONS = "approve_actions"
     LIST_KEYS = "list_keys"
     ISSUE_KEY = "issue_key"
     REVOKE_KEY = "revoke_key"
@@ -51,6 +52,7 @@ _POLICY: dict[Capability, frozenset[Role]] = {
     Capability.READ_WORKSPACE: frozenset({Role.OWNER, Role.ADMIN, Role.MEMBER, Role.VIEWER}),
     Capability.READ_CAPSULES: frozenset({Role.OWNER, Role.ADMIN, Role.MEMBER, Role.VIEWER}),
     Capability.WRITE_CAPSULES: frozenset({Role.OWNER, Role.ADMIN, Role.MEMBER}),
+    Capability.APPROVE_ACTIONS: frozenset({Role.OWNER, Role.ADMIN, Role.MEMBER}),
     Capability.LIST_KEYS: frozenset({Role.OWNER, Role.ADMIN}),
     Capability.ISSUE_KEY: frozenset({Role.OWNER, Role.ADMIN}),
     Capability.REVOKE_KEY: frozenset({Role.OWNER, Role.ADMIN}),

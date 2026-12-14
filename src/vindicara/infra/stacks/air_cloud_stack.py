@@ -123,6 +123,27 @@ class AirCloudStack(Stack):
             projection_type=dynamodb.ProjectionType.ALL,
         )
 
+        # Approvals: one relayed human decision per (workspace, run, challenge).
+        # The route writes with a conditional put so a second decision for the
+        # same challenge can never overwrite the first.
+        self.approvals_table = dynamodb.Table(
+            self,
+            "ApprovalsTable",
+            table_name="air-cloud-approvals",
+            partition_key=dynamodb.Attribute(name="run_key", type=dynamodb.AttributeType.STRING),
+            sort_key=dynamodb.Attribute(name="challenge_id", type=dynamodb.AttributeType.STRING),
+            billing_mode=dynamodb.BillingMode.PAY_PER_REQUEST,
+            point_in_time_recovery=True,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        # Sign-in routes look up a token's SHA-256 here and refuse any token
+        # that was relayed as an approval; only the key is needed.
+        self.approvals_table.add_global_secondary_index(
+            index_name="by_token_sha256",
+            partition_key=dynamodb.Attribute(name="token_sha256", type=dynamodb.AttributeType.STRING),
+            projection_type=dynamodb.ProjectionType.KEYS_ONLY,
+        )
+
         # Secrets the Lambda hydrates at cold start (vindicara.cloud.secrets).
         # Generated here so no value ever appears in source or the template;
         # RETAIN because the HMAC secret is a lookup index for every API key:
@@ -178,6 +199,7 @@ class AirCloudStack(Stack):
                 "AIR_CLOUD_API_KEYS_TABLE": self.api_keys_table.table_name,
                 "AIR_CLOUD_IDENTITIES_TABLE": self.identities_table.table_name,
                 "AIR_CLOUD_RUNS_TABLE": self.runs_table.table_name,
+                "AIR_CLOUD_APPROVALS_TABLE": self.approvals_table.table_name,
                 "AIR_CLOUD_ADMIN_TOKEN_SECRET_ARN": self.admin_token_secret.secret_arn,
                 "VINDICARA_SESSION_SECRET_ARN": self.session_secret.secret_arn,
                 "VINDICARA_API_KEY_HMAC_SECRET_ARN": self.api_key_hmac_secret.secret_arn,
@@ -212,6 +234,7 @@ class AirCloudStack(Stack):
         self.api_keys_table.grant_read_write_data(self.api_function)
         self.identities_table.grant_read_write_data(self.api_function)
         self.runs_table.grant_read_write_data(self.api_function)
+        self.approvals_table.grant_read_write_data(self.api_function)
         identity_registrations_table.grant_write_data(self.api_function)
         self.admin_token_secret.grant_read(self.api_function)
         self.session_secret.grant_read(self.api_function)

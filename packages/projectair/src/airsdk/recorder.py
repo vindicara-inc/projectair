@@ -16,6 +16,7 @@ import atexit
 import logging
 import os
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -42,6 +43,12 @@ from airsdk.containment import (
     StepUpRequiredError,
     evaluate_require_delegation,
 )
+from airsdk.containment.approval_sources import (
+    ApprovalSource,
+    ChainFileApprovalSource,
+    CloudApprovalSource,
+)
+from airsdk.containment.approvals import ApprovalDesk
 from airsdk.live import LiveAlerts, live_enabled_from_env
 from airsdk.reference_vault import ReferenceVault, salted_digest
 from airsdk.transport import FileTransport, HTTPTransport, Transport
@@ -55,7 +62,6 @@ from airsdk.types import (
     DataSubjectRef,
     DecisionProvenance,
     DelegationGrant,
-    HumanApproval,
     IntentSpec,
     SignatureMeaning,
     SigningAlgorithm,
@@ -202,10 +208,7 @@ class AIRRecorder:
         self._auth0 = auth0_verifier
         self._capture_policy = capture_policy
         self._reference_vault = reference_vault
-        self._pending: dict[str, dict[str, Any]] = {}
-        # Single-use ledger of consumed approval-token JTIs. A valid token may
-        # approve at most one challenge: replaying it (same jti) is rejected.
-        self._consumed_jtis: set[str] = set()
+        self._desk = ApprovalDesk(auth0_verifier, emit=self._emit, adopt=self._adopt_external)
         self._prior_findings: list[Finding] = []
         self._verify_on_step = verify_on_step
         self._chain_records: list[AgDRRecord] = []
@@ -389,12 +392,10 @@ class AIRRecorder:
         if verdict.decision == Decision.STEP_UP:
             assert verdict.challenge_id is not None
             fields["challenge_id"] = verdict.challenge_id
-            self._pending[verdict.challenge_id] = {
-                "tool_name": tool_name,
-                "tool_args": tool_args or {},
-                "extra": extra,
-            }
-            self._emit(StepKind.TOOL_START, fields)
+            halted = self._emit(StepKind.TOOL_START, fields)
+            self._desk.register(
+                verdict.challenge_id, halted, tool_name=tool_name, tool_args=tool_args or {}, extra=extra,
+            )
             raise StepUpRequiredError(
                 verdict.reason,
                 challenge_id=verdict.challenge_id,
@@ -537,59 +538,77 @@ class AIRRecorder:
         HUMAN_APPROVAL is a complete Part 11 electronic signature.
 
         Raises ``ApprovalInvalidError`` if the token does not verify or has
-        already been used to approve another challenge (single-use jti), or
+        already resolved another challenge (single-use, by jti and by token
+        digest), or
         ``ChallengeNotFoundError`` if no pending challenge matches. All leave
         the action permanently halted; an attacker submitting a forged or
         replayed token cannot drive the agent forward.
         """
-        if self._auth0 is None:
-            raise ChallengeNotFoundError(
-                "no Auth0Verifier configured; pass auth0_verifier= to AIRRecorder",
-            )
-        if challenge_id not in self._pending:
-            raise ChallengeNotFoundError(
-                f"challenge {challenge_id!r} is not pending; either expired, "
-                "already resolved, or never issued",
-            )
-        claims = self._auth0.verify(auth0_token)
-        # Replay defense: a token carrying a jti may be consumed exactly once.
-        if claims.jti is not None:
-            if claims.jti in self._consumed_jtis:
-                raise ApprovalInvalidError(
-                    f"approval token jti {claims.jti!r} has already been used; "
-                    "replayed approval tokens are rejected",
-                )
-            self._consumed_jtis.add(claims.jti)
+        return self._desk.approve(challenge_id, auth0_token, meaning=signature_meaning).approval
 
-        approval = HumanApproval(
-            challenge_id=challenge_id,
-            decision="approve",
-            approver_sub=claims.sub,
-            approver_email=claims.email,
-            issuer=claims.issuer,
-            audience=claims.audience,
-            token_jti=claims.jti,
-            issued_at=claims.issued_at,
-            expires_at=claims.expires_at,
-            signed_token=auth0_token,
-            meaning=signature_meaning,
-        )
-        approval_record = self._emit(
-            StepKind.HUMAN_APPROVAL,
-            {
-                "challenge_id": challenge_id,
-                "human_approval": approval,
-            },
-        )
-        # Resume the halted action with a fresh non-blocked TOOL_START.
-        pending = self._pending.pop(challenge_id)
-        resumed_fields: dict[str, Any] = {
-            "tool_name": pending["tool_name"],
-            "tool_args": pending["tool_args"],
-            **pending["extra"],
-        }
-        self._emit(StepKind.TOOL_START, resumed_fields)
-        return approval_record
+    def deny(
+        self,
+        challenge_id: str,
+        auth0_token: str,
+        *,
+        signature_meaning: SignatureMeaning = SignatureMeaning.RESPONSIBILITY,
+    ) -> AgDRRecord:
+        """Verify a token and record a signed denial; the halted action never runs.
+
+        Writes a ``HUMAN_APPROVAL`` record with ``decision="deny"`` bound to
+        the halted record, under the same checks as ``approve``.
+        """
+        return self._desk.deny(challenge_id, auth0_token, meaning=signature_meaning).approval
+
+    def wait_for_approval(
+        self,
+        challenge_id: str,
+        *,
+        timeout: float = 300.0,
+        poll_interval: float = 2.0,
+        sources: Sequence[ApprovalSource] | None = None,
+    ) -> AgDRRecord:
+        """Block until a human approves or denies ``challenge_id`` from outside this process.
+
+        Default sources: the chain file (``air approve`` in another terminal)
+        and, when this recorder mirrors to AIR Cloud, the Flightdeck relay.
+        Every decision passes the same checks as ``approve``. Returns the
+        resumed TOOL_START on approve; raises ``BlockedActionError`` on deny,
+        ``ApprovalTimeoutError`` if nothing arrives in time (the challenge
+        stays pending), and ``ApprovalInvalidError`` if a decision fails a
+        check (the action stays halted).
+        """
+        chosen = list(sources) if sources is not None else self._default_approval_sources()
+        return self._desk.wait(challenge_id, chosen, timeout=timeout, poll_interval=poll_interval)
+
+    def _default_approval_sources(self) -> list[ApprovalSource]:
+        found: list[ApprovalSource] = [ChainFileApprovalSource(self._log_path)]
+        run_id = self.run_id
+        if self._cloud is not None and run_id is not None:
+            found.append(CloudApprovalSource(self._cloud, run_id))
+        return found
+
+    def _adopt_external(self, record: AgDRRecord) -> None:
+        """Take in a record ``air approve`` signed onto this chain file with this key.
+
+        The signer advances past it so the next record links to it; it is
+        mirrored to every transport except the file it already sits in, and
+        live alerts and anchoring see it like any other step.
+        """
+        try:
+            self._signer.adopt(record)
+        except ValueError as exc:
+            raise ApprovalInvalidError(str(exc)) from exc
+        own_file = self._log_path.resolve()
+        for transport in self._transports:
+            if isinstance(transport, FileTransport) and transport.log_path.resolve() == own_file:
+                continue
+            transport.emit(record)
+        self._chain_records.append(record)
+        if self._live is not None:
+            self._live.observe(self._chain_records)
+        if self._orchestrator is not None:
+            self._orchestrator.observe_step(record)
 
     def record_audit_review(
         self,

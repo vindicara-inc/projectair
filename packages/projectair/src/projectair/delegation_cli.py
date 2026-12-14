@@ -90,9 +90,9 @@ def authorize_cmd(
         fg=typer.colors.GREEN,
         bold=True,
     )
-    typer.secho(f"    delegation_id {grant.delegation_id}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"    genesis step  {record.step_id}", fg=typer.colors.BRIGHT_BLACK)
-    typer.secho(f"    chain         {out}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"    delegation_id {grant.delegation_id}")
+    typer.secho(f"    genesis step  {record.step_id}")
+    typer.secho(f"    chain         {out}")
 
 
 def verify_delegation_cmd(
@@ -104,7 +104,7 @@ def verify_delegation_cmd(
         fg=typer.colors.WHITE,
         bold=True,
     )
-    typer.secho(f"  Chain: {chain}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  Chain: {chain}")
     typer.echo()
 
     records = load_chain(chain)
@@ -195,5 +195,5 @@ def _severity_color(severity: str) -> str:
 def _render_violation(v: Violation) -> None:
     typer.secho(f"  [{v.severity.upper()}] {v.check_id}: {v.title}", fg=_severity_color(v.severity), bold=True)
     typer.secho(f"    Step:     #{v.step_index}", fg=typer.colors.WHITE)
-    typer.secho(f"    Actual:   {v.actual}", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"    Actual:   {v.actual}")
     typer.echo()

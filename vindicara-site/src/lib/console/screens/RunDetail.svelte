@@ -9,6 +9,9 @@
   import type { AgDRRecord } from '$lib/console/forensics/types';
   import RunTable from './runs/RunTable.svelte';
   import RecordPanel from './runs/RecordPanel.svelte';
+  import ChallengePanel from './runs/ChallengePanel.svelte';
+  import { canDecide, findingsSoFar, stepsBefore } from './runs/challenge-context';
+  import { takeApprovalResult, type ApprovalResult } from '$lib/console/auth/approval-intent';
 
   let { runId }: { runId: string } = $props();
 
@@ -19,8 +22,12 @@
   let selected = $state<string | null>(null);
   let error = $state<string | null>(null);
   let copied = $state(false);
+  // Set once when the approval step-up callback navigates back here.
+  let outcome = $state<ApprovalResult | null>(null);
 
   let selectedRecord = $derived(selected ? (records.get(selected) ?? null) : null);
+  let challenges = $derived(detail?.challenges ?? []);
+  let mayDecide = $derived(canDecide($cloudSession?.role));
 
   async function loadPage(offset: number) {
     const page = await cloud.getRunRecords(runId, { limit: PAGE, offset });
@@ -31,6 +38,7 @@
   }
 
   onMount(async () => {
+    outcome = takeApprovalResult();
     if (!$cloudSession) { void goto('/flightdeck/sign-in/'); return; }
     try {
       detail = await cloud.getRun(runId);
@@ -76,6 +84,7 @@
     </div>
   </header>
 
+  {#if outcome}<div class={outcome.ok ? 'okmsg' : 'err'} role="status">{outcome.message}</div>{/if}
   {#if error}<div class="err">{error}</div>{/if}
 
   {#if detail}
@@ -83,6 +92,20 @@
       <div class="gaps glass hud k">
         <div class="lab">Where the evidence is missing</div>
         <ul>{#each detail.timeline.gaps as g}<li>{g}</li>{/each}</ul>
+      </div>
+    {/if}
+
+    {#if challenges.length}
+      <div class="challenges">
+        {#each challenges as c (c.challenge_id)}
+          <ChallengePanel
+            {runId}
+            challenge={c}
+            steps={stepsBefore(detail.timeline.entries, c)}
+            findings={findingsSoFar(detail.findings, c)}
+            canDecide={mayDecide}
+          />
+        {/each}
       </div>
     {/if}
 
@@ -111,6 +134,9 @@
   .mono { font-family: var(--mono); font-size: 11px; color: var(--ink); }
   .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .err { padding: 10px 14px; border: 1px solid rgba(230,57,70,.5); background: rgba(230,57,70,.12); color: var(--ink); font-size: 12px; }
+  .okmsg { padding: 10px 14px; border: 1px solid rgba(72,230,164,.45); background: rgba(72,230,164,.1); color: var(--ink); font-size: 12px; }
+  .challenges { display: flex; flex-direction: column; gap: 12px; }
+  .health .ph .hint { color: var(--ink); }
   .gaps { padding: 14px 18px; }
   .gaps ul { margin: 8px 0 0 18px; font-size: 12px; line-height: 1.6; color: var(--ink); }
   .lab { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }

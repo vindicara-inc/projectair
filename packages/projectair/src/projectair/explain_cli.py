@@ -86,7 +86,7 @@ def _resolve_step(step_arg: str, graph: CausalGraph, total: int) -> int:
 
 def _render(explanation: Explanation, target_label: str) -> None:
     typer.secho(f"\nTarget: {target_label}", fg=typer.colors.BRIGHT_WHITE, bold=True)
-    typer.secho(f"  {len(explanation.nodes)} relevant record(s) in causal ancestry", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"  {len(explanation.nodes)} relevant record(s) in causal ancestry")
     typer.echo("")
 
     targets = set(explanation.targets)
@@ -105,7 +105,6 @@ def _render(explanation: Explanation, target_label: str) -> None:
     typer.echo("")
     typer.secho(
         "  Legend:  <- hard edge (derived from explicit fields)   ~~ soft edge (inferred by content match)",
-        fg=typer.colors.BRIGHT_BLACK,
     )
 
 

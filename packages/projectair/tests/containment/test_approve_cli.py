@@ -18,17 +18,20 @@ from typing import TYPE_CHECKING
 
 from typer.testing import CliRunner
 
+from airsdk.agdr import verify_chain
 from airsdk.containment import (
     Auth0Verifier,
     ContainmentPolicy,
     StepUpRequiredError,
 )
 from airsdk.recorder import AIRRecorder
-from airsdk.types import StepKind
+from airsdk.types import StepKind, VerificationStatus
 from projectair.cli import app
 
 if TYPE_CHECKING:
     from tests.containment.conftest import MockIdP
+
+_SEED = "11" * 32
 
 
 def test_approve_cli_with_token_mode_writes_human_approval(
@@ -42,6 +45,7 @@ def test_approve_cli_with_token_mode_writes_human_approval(
         verifier = Auth0Verifier(mock_idp.issuer, mock_idp.audience, jwks_uri=mock_idp.jwks_uri)
         rec = AIRRecorder(
             log_path,
+            key=_SEED,
             containment=ContainmentPolicy(step_up_for_actions=[{"tool": "send_email"}]),
             auth0_verifier=verifier,
         )
@@ -66,10 +70,12 @@ def test_approve_cli_with_token_mode_writes_human_approval(
                 "--token", token,
                 "--jwks-uri", mock_idp.jwks_uri,
                 "--issuer", mock_idp.issuer,
+                "--yes",
             ],
+            env={"AIRSDK_SIGNING_KEY": _SEED},
         )
         assert result.exit_code == 0, result.output
-        assert "HUMAN_APPROVAL appended" in result.output
+        assert "HUMAN_APPROVAL (approve) appended" in result.output
 
         # The chain on disk now has the HUMAN_APPROVAL record with the
         # verified claims. The agent process (when it next reads the
@@ -85,6 +91,7 @@ def test_approve_cli_with_token_mode_writes_human_approval(
         assert approval.approver_email == "ops@example.com"
         assert approval.signed_token == token
         assert records[-1].kind == StepKind.HUMAN_APPROVAL
+        assert verify_chain(records).status == VerificationStatus.OK
 
 
 def test_approve_cli_authorize_url_mode_prints_well_formed_url(tmp_path: Path) -> None:

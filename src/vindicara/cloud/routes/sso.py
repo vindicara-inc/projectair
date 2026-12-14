@@ -14,6 +14,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict
 
+from vindicara.cloud.approval_guard import refuse_approval_token
 from vindicara.cloud.roles import Capability, is_valid_role, require
 from vindicara.cloud.session_token import SessionClaims, create_session_token
 from vindicara.cloud.sso import (
@@ -73,7 +74,7 @@ def _sso_store(request: Request) -> SsoConfigStore:
     summary="Set or replace the SSO configuration for the calling workspace.",
 )
 async def put_sso_config(request: Request, payload: SsoConfigPayload) -> SsoConfig:
-    require(request, Capability.ISSUE_KEY)  # owner/admin only — same privilege as minting keys
+    require(request, Capability.ISSUE_KEY)  # owner/admin only: same privilege as minting keys
     if not is_valid_role(payload.default_role):
         raise HTTPException(status_code=400, detail=f"default_role {payload.default_role!r} is invalid")
     if payload.default_role == "owner":
@@ -127,6 +128,7 @@ async def sso_login(request: Request, payload: SsoLoginRequest) -> SsoLoginRespo
     fresh credential per login). Revoked keys force re-provisioning at
     the next login.
     """
+    refuse_approval_token(request, payload.token)
     workspace_store: WorkspaceStore = request.app.state.cloud_workspaces
     if workspace_store.get(payload.workspace_id) is None:
         raise HTTPException(status_code=404, detail=f"workspace {payload.workspace_id!r} not found")

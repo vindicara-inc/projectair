@@ -87,3 +87,16 @@ Self-serve sign-in, runs, and console grants added the following to `AirCloudSta
 - **The shared-admin seed is gone.** `AIR_CLOUD_SSO_*` is no longer set; every Auth0 user gets a personal workspace instead of admin in `ws_vindicara`. Self-hosters can still seed a workspace SSO config with those variables.
 - **Site.** `PUBLIC_AUTH0_AUDIENCE` on `VindicaraSiteServer` is now `https://api.vindicara.io`. Deploy `AirCloud` before the site so the callback's exchange has a route to call.
 - **Release gate.** The Keys screen tells people to `pip install "projectair>=1.4" --index-url https://packages.vindicara.io/simple/`. Publish projectair 1.4.0 to packages.vindicara.io before the site deploy that exposes Keys, or the snippet finds no 1.4 to install.
+
+## Approval relay
+
+Human approval of halted actions from Flightdeck added one table to `AirCloudStack`:
+
+- **Table.** New `air-cloud-approvals` (pk `run_key` = `{workspace_id}#{run_id}`, sk `challenge_id`, PAY_PER_REQUEST, PITR, RETAIN), wired through `AIR_CLOUD_APPROVALS_TABLE`, with one KEYS_ONLY GSI `by_token_sha256`. Writes are conditional on `attribute_not_exists(challenge_id)`, so the first decision for a challenge is the only one. One GSI on a new table is a single deploy.
+- **Token handling.** An approval is a fresh step-up sign-in, and the relay stores the approver's raw Auth0 access token with the decision, because the agent needs it to re-verify against Auth0 and sign the HUMAN_APPROVAL with its own key. That token is also a valid sign-in credential for the same audience, so the relay contains it three ways:
+  - Every row keeps the token's SHA-256. `POST /v1/auth/exchange` and `POST /v1/sso/login` refuse any token whose digest is on an approval (401, "this token was issued for an approval and cannot be used to sign in") before verifying it or provisioning anything. The lookup goes through the GSI, which is eventually consistent, so a sign-in attempted in the same instant as the approval can slip past for that sub-second window.
+  - `GET /v1/runs/{run_id}/approvals/{challenge_id}` serves the token only until the chain carries the decision. After that it answers 410 Gone and the stored token is erased; the digest stays, so the sign-in refusal still holds.
+  - The API function is the only principal granted access to the table.
+  Until the agent records the decision, anyone who can read the run (owner or admin sessions, or the API key that ingested it) can read the token.
+- **Recommended follow-up.** The clean design is a separate Auth0 API audience for approval tokens, so an approval token is never a sign-in credential in the first place and the digest refusal becomes defense in depth. That is a tenant change (a new API, Flightdeck's step-up requesting that audience, the agent verifying against it) and is not done yet.
+- **Auth0 tenant.** No new client today. Flightdeck runs a step-up `/authorize` (`prompt=login`, `max_age=0`) on the existing SPA client and audience; the route refuses tokens whose `iat` is more than 300 seconds old.

@@ -10,6 +10,7 @@ from __future__ import annotations
 INDEX_URL = "https://packages.vindicara.io/simple/"
 ANCHORING = "'projectair[anchoring]'"
 PQC = "'projectair[pqc]'"
+LANGFUSE = "'projectair[langfuse]'"
 
 
 def pip_install(requirement: str = "projectair", *, upgrade: bool = False) -> str:

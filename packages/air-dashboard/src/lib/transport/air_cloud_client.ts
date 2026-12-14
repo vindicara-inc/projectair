@@ -25,6 +25,18 @@ export interface CapsulesPage {
 	records: AgDRRecord[];
 }
 
+/** One row of GET /v1/runs; only the fields the dashboard reads. */
+export interface RunRow {
+	run_id: string;
+	console_url: string;
+}
+
+export interface RunsPage {
+	workspace_id: string;
+	count: number;
+	runs: RunRow[];
+}
+
 export interface RedactedKey {
 	key_id: string;
 	workspace_id: string;
@@ -137,6 +149,11 @@ export class AirCloudClient {
 		if (opts?.offset !== undefined) params.set('offset', String(opts.offset));
 		const qs = params.toString();
 		return this._get<CapsulesPage>(`/v1/capsules${qs ? `?${qs}` : ''}`);
+	}
+
+	async listRuns(opts?: { limit?: number; offset?: number }): Promise<RunsPage> {
+		const params = new URLSearchParams({ limit: String(opts?.limit ?? 200), offset: String(opts?.offset ?? 0) });
+		return this._get<RunsPage>(`/v1/runs?${params.toString()}`);
 	}
 
 	async listKeys(): Promise<RedactedKey[]> {

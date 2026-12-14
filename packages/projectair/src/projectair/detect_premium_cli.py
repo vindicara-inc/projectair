@@ -80,7 +80,7 @@ def register(app: typer.Typer) -> None:
         typer.secho(f"Premium detectors run on {len(records)} records:", fg=typer.colors.WHITE, bold=True)
         for code, name, _description in PREMIUM_DETECTOR_IDS:
             count = sum(1 for f in findings if f.detector_id == code)
-            typer.secho(f"  {code:<10} {name:<55} {count} finding(s)", fg=typer.colors.BRIGHT_BLACK)
+            typer.secho(f"  {code:<10} {name:<55} {count} finding(s)")
         typer.echo()
         if findings:
             for f in findings:
@@ -88,7 +88,7 @@ def register(app: typer.Typer) -> None:
                     f"  {f.detector_id} {f.title} at step {f.step_index}",
                     fg=_severity_color(f.severity),
                 )
-                typer.secho(f"    {f.description}", fg=typer.colors.BRIGHT_BLACK)
+                typer.secho(f"    {f.description}")
         else:
             typer.secho("  No premium findings on this trace.", fg=typer.colors.GREEN)
 

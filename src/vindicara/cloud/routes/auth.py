@@ -14,6 +14,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict
 
+from vindicara.cloud.approval_guard import refuse_approval_token
 from vindicara.cloud.session_token import SessionClaims, create_session_token
 from vindicara.cloud.signup import ServiceOidc, provision_identity, verify_identity
 from vindicara.cloud.sso import SsoVerificationError
@@ -58,6 +59,7 @@ async def exchange(request: Request, payload: ExchangeRequest, response: Respons
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="sign-in is not configured: no service identity provider (AIR_CLOUD_OIDC_ISSUER / _AUDIENCE)",
         )
+    refuse_approval_token(request, payload.token)
     try:
         identity = verify_identity(payload.token, oidc)
     except SsoVerificationError as exc:
@@ -71,12 +73,19 @@ async def exchange(request: Request, payload: ExchangeRequest, response: Respons
         identity_store=request.app.state.cloud_identities,
     )
     claims = SessionClaims(
-        workspace_id=provisioned.workspace.workspace_id, role=provisioned.role, sub=identity.sub, key_id=provisioned.key_id
+        workspace_id=provisioned.workspace.workspace_id,
+        role=provisioned.role,
+        sub=identity.sub,
+        key_id=provisioned.key_id,
     )
     outcome = "created" if provisioned.created else "returning"
     _log.info(
         "air_cloud.auth.exchange",
-        extra={"outcome": outcome, "workspace_id": provisioned.workspace.workspace_id, "key_minted": provisioned.api_key is not None},
+        extra={
+            "outcome": outcome,
+            "workspace_id": provisioned.workspace.workspace_id,
+            "key_minted": provisioned.api_key is not None,
+        },
     )
     response.status_code = status.HTTP_201_CREATED if provisioned.created else status.HTTP_200_OK
     return ExchangeResponse(

@@ -15,6 +15,8 @@ export type {
 	FrameworkScore,
 	MemberInvited,
 	RedactedKey,
+	RunRow,
+	RunsPage,
 	SsoSessionResponse,
 	StreamHandle
 } from './air_cloud_client.ts';
