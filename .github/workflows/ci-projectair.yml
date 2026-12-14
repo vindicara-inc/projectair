@@ -6,10 +6,9 @@ on:
     paths:
       - 'packages/projectair/**'
       - '.github/workflows/ci-projectair.yml'
+  # Every pull request runs the suite so main can require it as a status check;
+  # a path filter would leave the required check pending on unrelated PRs.
   pull_request:
-    paths:
-      - 'packages/projectair/**'
-      - '.github/workflows/ci-projectair.yml'
 
 permissions:
   contents: read
