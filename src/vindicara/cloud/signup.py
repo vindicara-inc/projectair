@@ -63,7 +63,9 @@ def service_oidc_from_env(environ: Mapping[str, str] | None = None) -> ServiceOi
         return None
     raw_ids = env.get("AIR_CLOUD_OIDC_CLIENT_IDS", "")
     client_ids = frozenset(part.strip() for part in raw_ids.split(",") if part.strip())
-    return ServiceOidc(issuer=issuer, audience=audience, jwks_uri=env.get("AIR_CLOUD_OIDC_JWKS_URI") or None, client_ids=client_ids)
+    return ServiceOidc(
+        issuer=issuer, audience=audience, jwks_uri=env.get("AIR_CLOUD_OIDC_JWKS_URI") or None, client_ids=client_ids
+    )
 
 
 @lru_cache(maxsize=8)
@@ -77,6 +79,14 @@ class VerifiedIdentity:
     sub: str
     email: str | None
     email_verified: bool
+    issued_at: int | None = None  # the token's ``iat``, when it carries one
+
+
+def _issued_at(claims: Mapping[str, object]) -> int | None:
+    iat = claims.get("iat")
+    if isinstance(iat, bool) or not isinstance(iat, int | float):
+        return None
+    return int(iat)
 
 
 def _userinfo_email(issuer: str, token: str) -> tuple[str | None, bool]:
@@ -95,7 +105,11 @@ def _userinfo_email(issuer: str, token: str) -> tuple[str | None, bool]:
 
 
 def resolve_email(
-    claims: Mapping[str, Any], token: str, issuer: str, *, userinfo: Callable[[str, str], tuple[str | None, bool]] = _userinfo_email
+    claims: Mapping[str, Any],
+    token: str,
+    issuer: str,
+    *,
+    userinfo: Callable[[str, str], tuple[str | None, bool]] = _userinfo_email,
 ) -> tuple[str | None, bool]:
     """Best available email for the identity: token claims first, then the userinfo endpoint."""
     for email_claim, verified_claim in ((EMAIL_CLAIM, EMAIL_VERIFIED_CLAIM), ("email", "email_verified")):
@@ -105,7 +119,9 @@ def resolve_email(
     return userinfo(issuer, token)
 
 
-def verify_identity(token: str, oidc: ServiceOidc, *, jwks_client_factory: Callable[[str], Any] | None = None) -> VerifiedIdentity:
+def verify_identity(
+    token: str, oidc: ServiceOidc, *, jwks_client_factory: Callable[[str], Any] | None = None
+) -> VerifiedIdentity:
     """Verify ``token`` against the service trust; raise ``SsoVerificationError`` otherwise."""
     factory = jwks_client_factory if jwks_client_factory is not None else _cached_jwks_client
     claims = verify_oidc_token(token, config=oidc.as_sso_config(), jwks_client_factory=factory)
@@ -113,7 +129,9 @@ def verify_identity(token: str, oidc: ServiceOidc, *, jwks_client_factory: Calla
     if oidc.client_ids and (not isinstance(azp, str) or azp not in oidc.client_ids):
         raise SsoVerificationError("token was issued to a client this service does not accept")
     email, verified = resolve_email(claims, token, oidc.issuer)
-    return VerifiedIdentity(issuer=oidc.issuer, sub=str(claims["sub"]), email=email, email_verified=verified)
+    return VerifiedIdentity(
+        issuer=oidc.issuer, sub=str(claims["sub"]), email=email, email_verified=verified, issued_at=_issued_at(claims)
+    )
 
 
 def new_workspace_id() -> str:
@@ -155,16 +173,22 @@ def provision_identity(
     workspace_id = existing.workspace_id if existing is not None else new_workspace_id()
     link = identity_store.link(
         IdentityLink(
-            identity_id=identity_id, issuer=identity.issuer, sub=identity.sub, workspace_id=workspace_id,
-            email=identity.email, email_verified=identity.email_verified,
+            identity_id=identity_id,
+            issuer=identity.issuer,
+            sub=identity.sub,
+            workspace_id=workspace_id,
+            email=identity.email,
+            email_verified=identity.email_verified,
         )
     )
     workspace = workspace_store.get(link.workspace_id)
     created = False
     if workspace is None:
         workspace = Workspace(
-            workspace_id=link.workspace_id, name=workspace_name_for(identity.email, identity.sub),
-            owner_email=identity.email or "", tier="free",
+            workspace_id=link.workspace_id,
+            name=workspace_name_for(identity.email, identity.sub),
+            owner_email=identity.email or "",
+            tier="free",
         )
         try:
             workspace_store.create(workspace)
@@ -179,7 +203,13 @@ def provision_identity(
     active = next((k for k in keys if k.key_id == key_id and k.revoked_at is None), None)
     if active is not None:
         return Provisioned(workspace=workspace, key_id=key_id, role="owner", api_key=None, created=created)
-    minted = ApiKey(key_id=key_id, workspace_id=workspace.workspace_id, key=generate_api_key(), role="owner", name="owner key (issued at sign-in)")
+    minted = ApiKey(
+        key_id=key_id,
+        workspace_id=workspace.workspace_id,
+        key=generate_api_key(),
+        role="owner",
+        name="owner key (issued at sign-in)",
+    )
     if any(k.key_id == key_id for k in keys):
         # The owner key was revoked on purpose; the console still signs in but no secret is handed back.
         return Provisioned(workspace=workspace, key_id=key_id, role="owner", api_key=None, created=created)

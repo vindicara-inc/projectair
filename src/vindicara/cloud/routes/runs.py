@@ -4,6 +4,9 @@
 - ``GET /v1/runs/{run_id}``        verification, findings, timeline, health (no bodies)
 - ``GET /v1/runs/{run_id}/records`` the records, paged, bodies included
 
+``run_or_404`` and ``run_records`` are shared with the approval routes so
+every per-run route scopes and orders the same way.
+
 Bodies are paged on their own so a long run never pushes one response past
 the gateway's limit; the timeline carries one-line summaries only.
 """
@@ -21,6 +24,7 @@ from vindicara.cloud.run_store import RunStore, RunSummary
 from vindicara.cloud.runs import RunDetail, assess_run, order_chain
 
 if TYPE_CHECKING:
+    from vindicara.cloud.approval_store import ApprovalStore
     from vindicara.cloud.capsule_store import CapsuleStore
 
 router = APIRouter(tags=["runs"])
@@ -54,7 +58,7 @@ def _scoped(request: Request, summary: RunSummary) -> bool:
     return True
 
 
-def _run_or_404(request: Request, run_id: str) -> RunSummary:
+def run_or_404(request: Request, run_id: str) -> RunSummary:
     store: RunStore = request.app.state.run_store
     summary = store.get(request.state.workspace_id, run_id)
     if summary is None or not _scoped(request, summary):
@@ -62,7 +66,7 @@ def _run_or_404(request: Request, run_id: str) -> RunSummary:
     return summary
 
 
-def _records(request: Request, summary: RunSummary) -> list[AgDRRecord]:
+def run_records(request: Request, summary: RunSummary) -> list[AgDRRecord]:
     capsules: CapsuleStore = request.app.state.capsule_store
     return order_chain([c.record for c in capsules.for_run(summary.workspace_id, summary.run_id)])
 
@@ -82,20 +86,32 @@ async def list_runs(
     return RunsPage(workspace_id=workspace_id, count=total, runs=rows)
 
 
-@router.get("/v1/runs/{run_id}", response_model=RunDetail, summary="Verification, findings, timeline, and health for one run.")
+@router.get(
+    "/v1/runs/{run_id}", response_model=RunDetail, summary="Verification, findings, timeline, and health for one run."
+)
 async def get_run(request: Request, run_id: str) -> RunDetail:
     require(request, Capability.READ_CAPSULES)
-    summary = _run_or_404(request, run_id)
-    records = _records(request, summary)
+    summary = run_or_404(request, run_id)
+    records = run_records(request, summary)
     if not records:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"run {run_id!r} has no records")
-    detail = assess_run(summary, records, console_url=str(request.app.state.console_url))
+    approvals: ApprovalStore = request.app.state.approval_store
+    detail = assess_run(
+        summary,
+        records,
+        console_url=str(request.app.state.console_url),
+        decisions=approvals.for_run(summary.workspace_id, summary.run_id),
+    )
     store: RunStore = request.app.state.run_store
     store.assess(detail.summary)
     return detail
 
 
-@router.get("/v1/runs/{run_id}/records", response_model=RunRecordsPage, summary="The signed records of one run, in chain order, paged.")
+@router.get(
+    "/v1/runs/{run_id}/records",
+    response_model=RunRecordsPage,
+    summary="The signed records of one run, in chain order, paged.",
+)
 async def get_run_records(
     request: Request,
     run_id: str,
@@ -103,6 +119,6 @@ async def get_run_records(
     offset: int = Query(default=0, ge=0),
 ) -> RunRecordsPage:
     require(request, Capability.READ_CAPSULES)
-    summary = _run_or_404(request, run_id)
-    records = _records(request, summary)
+    summary = run_or_404(request, run_id)
+    records = run_records(request, summary)
     return RunRecordsPage(run_id=run_id, count=len(records), offset=offset, records=records[offset : offset + limit])

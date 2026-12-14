@@ -24,12 +24,14 @@ import os
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 
+from vindicara.cloud.approval_store import ApprovalStore, InMemoryApprovalStore
 from vindicara.cloud.capsule_store import CapsuleStore, InMemoryCapsuleStore
 from vindicara.cloud.event_bus import CapsuleEventBus
 from vindicara.cloud.identity_store import IdentityStore, InMemoryIdentityStore
 from vindicara.cloud.middleware import AirCloudAuthMiddleware
 from vindicara.cloud.routes import (
     analytics,
+    approvals,
     auth,
     capsules,
     compliance,
@@ -75,13 +77,16 @@ def _seed_sso_from_env(store: SsoConfigStore) -> None:
     _log.info("air_cloud.sso.seeded_from_env", extra={"workspace_id": workspace_id})
 
 
-def _build_ddb_stores() -> tuple[CapsuleStore, WorkspaceStore, ApiKeyStore, IdentityStore, RunStore] | None:
+def _build_ddb_stores() -> (
+    tuple[CapsuleStore, WorkspaceStore, ApiKeyStore, IdentityStore, RunStore, ApprovalStore] | None
+):
     """Build DDB stores if the table env vars are set."""
     capsules_table = os.environ.get("AIR_CLOUD_CAPSULES_TABLE")
     workspaces_table = os.environ.get("AIR_CLOUD_WORKSPACES_TABLE")
     api_keys_table = os.environ.get("AIR_CLOUD_API_KEYS_TABLE")
     identities_table = os.environ.get("AIR_CLOUD_IDENTITIES_TABLE")
     runs_table = os.environ.get("AIR_CLOUD_RUNS_TABLE")
+    approvals_table = os.environ.get("AIR_CLOUD_APPROVALS_TABLE")
 
     if capsules_table is None or workspaces_table is None or api_keys_table is None:
         return None
@@ -89,6 +94,7 @@ def _build_ddb_stores() -> tuple[CapsuleStore, WorkspaceStore, ApiKeyStore, Iden
     import boto3
 
     from vindicara.cloud.ddb_api_key_store import DDBApiKeyStore
+    from vindicara.cloud.ddb_approval_store import DDBApprovalStore
     from vindicara.cloud.ddb_capsule_store import DDBCapsuleStore
     from vindicara.cloud.ddb_identity_store import DDBIdentityStore
     from vindicara.cloud.ddb_run_store import DDBRunStore
@@ -103,6 +109,11 @@ def _build_ddb_stores() -> tuple[CapsuleStore, WorkspaceStore, ApiKeyStore, Iden
     run_store: RunStore = DDBRunStore(ddb.Table(runs_table)) if runs_table else InMemoryRunStore()
     if not runs_table:
         _log.warning("air_cloud.runs.in_memory: AIR_CLOUD_RUNS_TABLE unset; the runs list will not persist")
+    approval_store: ApprovalStore = (
+        DDBApprovalStore(ddb.Table(approvals_table)) if approvals_table else InMemoryApprovalStore()
+    )
+    if not approvals_table:
+        _log.warning("air_cloud.approvals.in_memory: AIR_CLOUD_APPROVALS_TABLE unset; approvals will not persist")
     _log.info("air_cloud.ddb_stores.wired")
     return (
         DDBCapsuleStore(ddb.Table(capsules_table)),
@@ -110,6 +121,7 @@ def _build_ddb_stores() -> tuple[CapsuleStore, WorkspaceStore, ApiKeyStore, Iden
         DDBApiKeyStore(ddb.Table(api_keys_table)),
         identities,
         run_store,
+        approval_store,
     )
 
 
@@ -160,6 +172,7 @@ def create_air_cloud_app(
     license_signing_key_pem: str | None = None,
     identity_store: IdentityStore | None = None,
     run_store: RunStore | None = None,
+    approval_store: ApprovalStore | None = None,
     service_oidc: ServiceOidc | None = None,
     cloud_url: str | None = None,
     console_url: str | None = None,
@@ -185,7 +198,8 @@ def create_air_cloud_app(
     ``service_oidc`` is the identity provider ``POST /v1/auth/exchange`` trusts
     for self-serve sign-in; defaults to ``AIR_CLOUD_OIDC_*``. ``identity_store``
     binds identities to workspaces (DynamoDB when ``AIR_CLOUD_IDENTITIES_TABLE``
-    is set). ``cloud_url`` / ``console_url`` are echoed to clients so the Keys
+    is set). ``approval_store`` holds decisions relayed for halted actions
+    (DynamoDB when ``AIR_CLOUD_APPROVALS_TABLE`` is set). ``cloud_url`` / ``console_url`` are echoed to clients so the Keys
     screen and the CLI print the right addresses.
     """
     ddb_stores = None
@@ -208,12 +222,14 @@ def create_air_cloud_app(
         app.state.cloud_api_keys = ddb_stores[2]
         app.state.cloud_identities = identity_store or ddb_stores[3]
         app.state.run_store = run_store or ddb_stores[4]
+        app.state.approval_store = approval_store or ddb_stores[5]
     else:
         app.state.capsule_store = capsule_store or InMemoryCapsuleStore()
         app.state.cloud_workspaces = workspace_store or InMemoryWorkspaceStore()
         app.state.cloud_api_keys = api_key_store or InMemoryApiKeyStore()
         app.state.cloud_identities = identity_store or InMemoryIdentityStore()
         app.state.run_store = run_store or InMemoryRunStore()
+        app.state.approval_store = approval_store or InMemoryApprovalStore()
     app.state.service_oidc = service_oidc if service_oidc is not None else service_oidc_from_env()
     app.state.cloud_url = cloud_url or os.environ.get("AIR_CLOUD_PUBLIC_URL", "https://cloud.vindicara.io")
     app.state.console_url = console_url or os.environ.get("AIR_CLOUD_CONSOLE_URL", "https://vindicara.io/flightdeck")
@@ -227,9 +243,7 @@ def create_air_cloud_app(
 
         from vindicara.cloud.routes.identity import IdentityRegistrationStore
 
-        app.state.identity_registrations = IdentityRegistrationStore(
-            boto3.resource("dynamodb").Table(identity_table)
-        )
+        app.state.identity_registrations = IdentityRegistrationStore(boto3.resource("dynamodb").Table(identity_table))
 
     sso_store = sso_config_store or InMemorySsoConfigStore()
     _seed_sso_from_env(sso_store)
@@ -237,7 +251,9 @@ def create_air_cloud_app(
     app.state.capsule_event_bus = CapsuleEventBus()
     app.state.cloud_admin_token = _resolve_admin_token(admin_token)
     app.state.license_signing_key_pem = (
-        license_signing_key_pem if license_signing_key_pem is not None else os.environ.get("VINDICARA_LICENSE_SIGNING_KEY_PEM")
+        license_signing_key_pem
+        if license_signing_key_pem is not None
+        else os.environ.get("VINDICARA_LICENSE_SIGNING_KEY_PEM")
     )
 
     app.add_middleware(AirCloudAuthMiddleware, prefix="/v1")
@@ -262,6 +278,7 @@ def create_air_cloud_app(
     app.include_router(entitlements.router)
     app.include_router(auth.router)
     app.include_router(runs.router)
+    app.include_router(approvals.router)
 
     @app.get("/health")
     async def _health() -> dict[str, str]:

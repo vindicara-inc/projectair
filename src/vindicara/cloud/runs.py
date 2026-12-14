@@ -30,9 +30,13 @@ from airsdk.incident import IncidentTimeline, assemble_incident
 from airsdk.types import GENESIS_PREV_HASH, AgDRRecord, Finding, VerificationResult
 from pydantic import BaseModel, ConfigDict
 
+from vindicara.cloud.challenges import ChallengeView, challenge_views
 from vindicara.cloud.run_store import RunSummary
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from vindicara.cloud.approval_store import ApprovalDecision
     from vindicara.cloud.capsule_store import StoredCapsule
 
 _RUN_ID_RE = re.compile(r"^[0-9a-fA-F-]{8,64}$")
@@ -143,11 +147,22 @@ class RunDetail(BaseModel):
     findings: list[Finding]
     timeline: IncidentTimeline
     health: EvidenceHealth
+    challenges: list[ChallengeView]
     console_url: str
 
 
-def assess_run(summary: RunSummary, records: list[AgDRRecord], *, console_url: str) -> RunDetail:
-    """Verify, detect, and assemble the timeline and health for one run."""
+def assess_run(
+    summary: RunSummary,
+    records: list[AgDRRecord],
+    *,
+    console_url: str,
+    decisions: Iterable[ApprovalDecision] = (),
+) -> RunDetail:
+    """Verify, detect, and assemble the timeline, health, and challenges for one run.
+
+    ``decisions`` are the approvals relayed through AIR Cloud for this run; a
+    challenge the chain has not resolved yet shows as ``relayed`` when one exists.
+    """
     ordered = order_chain(records)
     source = f"air-cloud:{summary.workspace_id}/{summary.run_id}"
     verification = verify_chain(ordered)
@@ -165,7 +180,12 @@ def assess_run(summary: RunSummary, records: list[AgDRRecord], *, console_url: s
         }
     )
     return RunDetail(
-        summary=assessed, verification=verification, findings=findings, timeline=timeline, health=health,
+        summary=assessed,
+        verification=verification,
+        findings=findings,
+        timeline=timeline,
+        health=health,
+        challenges=challenge_views(ordered, decisions),
         console_url=f"{console_url.rstrip('/')}/runs/{summary.run_id}",
     )
 
