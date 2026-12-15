@@ -1,20 +1,89 @@
-// Real PyPI installs by country (last 30 days), from the public PyPI BigQuery
-// dataset. Refresh by re-running the query in BigQuery and updating this list.
-// Each entry: [country_code, lon, lat (centroid), installs]. Snapshot: 2026-06-27.
-/** @type {[string, number, number, number][]} */
-const ROWS = [
-  ['US', -98.5, 39.8, 914], ['JP', 138.3, 36.2, 107], ['DE', 10.5, 51.2, 103],
-  ['CN', 104.2, 35.9, 96], ['SG', 103.82, 1.35, 79], ['FR', 2.2, 46.6, 69],
-  ['HK', 114.17, 22.32, 58], ['GB', -1.5, 52.4, 54], ['KR', 127.8, 35.9, 22],
-  ['IL', 34.9, 31.0, 14], ['SE', 18.6, 60.1, 14], ['FI', 25.7, 61.9, 14],
-  ['NL', 5.3, 52.1, 13], ['RU', 37.6, 55.7, 12], ['CA', -106.3, 56.1, 11],
-  ['DK', 9.5, 56.3, 8], ['NO', 9.0, 61.0, 6], ['IE', -8.2, 53.4, 5],
-  ['MD', 28.5, 47.4, 4], ['ES', -3.7, 40.5, 4], ['IN', 78.9, 22.6, 3],
-  ['CL', -71.5, -35.7, 2], ['AU', 134.0, -25.3, 2], ['NP', 84.1, 28.4, 2],
-  ['IT', 12.6, 41.9, 1], ['TW', 121.0, 23.7, 1], ['AD', 1.6, 42.5, 1],
-  ['VG', -64.6, 18.4, 1], ['VN', 106.0, 16.0, 1], ['TH', 100.99, 15.9, 1]
-];
+// Real downloads of projectair from PyPI over the last 30 complete days, by
+// country, read live from ClickHouse's public PyPI dataset (built from the
+// same PyPI download logs that feed BigQuery's public pypi dataset).
+//
+// Only package installers count: pip, uv, poetry, pdm, pipenv. Mirrors
+// (bandersnatch), browsers and unidentified clients are left out; they are
+// most of the raw download total. CI jobs and scanners that use pip still
+// count, so this is downloads by installers, not distinct people.
+//
+// Not counted: releases from 1.4.0 on install from packages.vindicara.io,
+// which has no download logging yet, so this undercounts real use.
+import { COUNTRY_CENTROIDS } from './countryCentroids.js';
 
-export const INSTALLERS = ROWS.map(([code, lon, lat, installs]) => ({ code, lon, lat, installs }));
-export const INSTALLER_TOTAL = ROWS.reduce((s, r) => s + r[3], 0);
-export const INSTALLER_MAX = Math.max(...ROWS.map((r) => r[3]));
+const ENDPOINT = 'https://sql-clickhouse.clickhouse.com/?user=demo';
+const TTL_MS = 60 * 60 * 1000; // the dataset updates daily; an hour is plenty
+const TIMEOUT_MS = 8000;
+const RETRY_MS = 5 * 60 * 1000; // after a failure, do not stall every request on the source
+
+const QUERY = `
+SELECT country_code AS code, sum(count) AS installs,
+       toString(today() - 30) AS from, toString(today() - 1) AS to
+FROM pypi.pypi_downloads_per_day_by_version_by_installer_by_type_by_country
+WHERE project = 'projectair'
+  AND date >= today() - 30 AND date < today()
+  AND installer IN ('pip', 'uv', 'poetry', 'pdm', 'pipenv')
+GROUP BY code
+ORDER BY installs DESC
+FORMAT JSONEachRow`;
+
+/**
+ * @typedef {{ code: string, lon: number, lat: number, installs: number }} Installer
+ * @typedef {{ total: number, max: number, from: string, to: string, countries: Installer[] }} InstallStats
+ */
+
+/** @type {{ at: number, stats: InstallStats | null }} */
+let cache = { at: 0, stats: null };
+let retryAt = 0;
+/** @type {Promise<void> | null} */
+let inflight = null;
+const WAIT_MS = 1500; // the most a request waits on a refresh before answering
+
+/** @param {string} body @returns {InstallStats} */
+function parse(body) {
+  const rows = body.trim() ? body.trim().split('\n').map((l) => JSON.parse(l)) : [];
+  let total = 0;
+  /** @type {Installer[]} */
+  const countries = [];
+  for (const r of rows) {
+    const installs = Number(r.installs);
+    if (!Number.isFinite(installs) || installs <= 0) continue;
+    total += installs;
+    const ll = COUNTRY_CENTROIDS[r.code];
+    if (ll) countries.push({ code: r.code, lon: ll[0], lat: ll[1], installs });
+  }
+  const max = countries.reduce((m, c) => Math.max(m, c.installs), 1);
+  return { total, max, from: rows[0]?.from ?? '', to: rows[0]?.to ?? '', countries };
+}
+
+async function refresh() {
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      body: QUERY,
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    cache = { at: Date.now(), stats: parse(await res.text()) };
+  } catch (_) {
+    retryAt = Date.now() + RETRY_MS; // keep the last good result
+  }
+}
+
+/**
+ * Live download stats, cached for an hour. A stale or empty cache starts one
+ * shared refresh; the caller waits at most WAIT_MS for it, so a slow source
+ * never holds up the map. Returns the last good result, or null if the
+ * source has not answered yet.
+ * @returns {Promise<InstallStats | null>}
+ */
+export async function installStats() {
+  const now = Date.now();
+  if (cache.stats && now - cache.at < TTL_MS) return cache.stats;
+  if (now < retryAt) return cache.stats;
+  if (!inflight) inflight = refresh().finally(() => { inflight = null; });
+  await Promise.race([inflight, new Promise((r) => setTimeout(r, WAIT_MS))]);
+  return cache.stats;
+}
+
+export { parse as parseInstallRows };

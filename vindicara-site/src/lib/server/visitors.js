@@ -12,18 +12,6 @@ const FOOTPRINT_MS = 30 * DAY;    // footprint = last 30 days
 /** @type {{lat:number,lon:number,city:string,country:string,t:number}[]} */
 const hits = [];
 
-// Real recent visitor cities transcribed from GA4 (last 28 days) so the footprint
-// reflects true geography from day one. Seeded an hour back so they read as
-// footprint (white), not active (red). Live server tally adds real hits on top;
-// these age out of the 30-day window as genuine traffic accumulates.
-/** @type {[string, number, number][]} */
-const SEED = [
-  ['Singapore', 103.82, 1.35], ['Los Angeles', -118.24, 34.05], ['Dublin', -6.26, 53.35],
-  ['Haikou', 110.33, 20.03], ['Nanning', 108.32, 22.82], ['Pune', 73.86, 18.52],
-  ['San Jose', -121.89, 37.34]
-];
-for (const [city, lon, lat] of SEED) hits.push({ lat, lon, city, country: '', t: Date.now() - 3600000 });
-
 /** @type {any} */
 let geoip = null;
 let loaded = false;
