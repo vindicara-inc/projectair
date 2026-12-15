@@ -2,8 +2,9 @@
   // @ts-nocheck
   // Flat dotted world map with REAL live-visitor markers.
   // Base continents: precomputed land dot lattice (no runtime geoContains, which used
-  // to freeze the page). White = recent visitor footprint (last 30 days, real GA4);
-  // red = active right now (real GA4 realtime). Data from /api/live-map, polled live.
+  // to freeze the page). Gold = PyPI downloads by package installers, by country (last 30 days); white =
+  // recent site visitors; red = active right now (both from the server's offline IP
+  // lookup). Data from /api/live-map, polled live; onData hands each pull to the parent.
   import { onMount } from 'svelte';
   import { geoEquirectangular } from 'd3-geo';
   import { LAND_DOTS } from './landDots.js';
@@ -11,7 +12,9 @@
   let canvas;
   let footprint = []; // [{lon,lat,users}] visitors, last 30 days
   let active = [];    // [{lon,lat,users}] visitors, right now
-  let installers = []; // [{lon,lat,installs}] real PyPI installs by country
+  let installers = []; // [{lon,lat,installs}] PyPI downloads by package installers, by country
+  /** @type {((d: any) => void) | null} */
+  export let onData = null;
   let imax = 1;
   let timer, raf;
 
@@ -24,6 +27,7 @@
       active = Array.isArray(d.active) ? d.active : [];
       installers = Array.isArray(d.installers) ? d.installers : [];
       imax = d.installerMax || 1;
+      if (onData) onData(d);
     } catch (_) { /* keep last good data */ }
   }
 
@@ -71,7 +75,7 @@
       ctx.fillStyle = `rgba(110,162,255,${breathe})`;
       for (let i = 0; i < dots.length; i++) { ctx.beginPath(); ctx.arc(dots[i][0], dots[i][1], 1.5, 0, 6.283); ctx.fill(); }
 
-      // real PyPI installs by country (gold), sized by install volume
+      // PyPI downloads by country (gold), sized by volume
       for (const m of installers) {
         const p = proj([m.lon, m.lat]); if (!p) continue;
         const s = 0.75 + 1.5 * (Math.log(m.installs + 1) / Math.log(imax + 1));
