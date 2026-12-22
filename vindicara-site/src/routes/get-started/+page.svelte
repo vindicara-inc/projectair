@@ -1,22 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { onMount } from 'svelte';
   import AppShell from '$components/AppShell.svelte';
   import LiveMap from '$components/LiveMap.svelte';
-
-  let { data } = $props();
-
-  // Real PyPI install count: baked at build, refreshed live from the endpoint.
-  let installs = $state<number | null>(data?.installsMonth ?? null);
-  onMount(async () => {
-    try {
-      const r = await fetch('/api/live-map');
-      if (r.ok) {
-        const d = await r.json();
-        if (typeof d.installsMonth === 'number' && d.installsMonth > 0) installs = d.installsMonth;
-      }
-    } catch (_) { /* keep baked value */ }
-  });
 
   import { SNIPPETS, shellHeader } from '$lib/console/screens/keys/snippets';
 
@@ -51,9 +36,6 @@
 
 <AppShell active="get-started" title="get started" scroll={true} dots={false}>
   <LiveMap />
-  {#if installs}
-    <p class="gs-installs" style="text-align:center;font-family:var(--mono,ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);font-size:12px;letter-spacing:.05em;color:#9aa6bd;margin:0 0 14px;opacity:.9">{installs.toLocaleString()} installs in the last 30 days · Apache 2.0 · on PyPI</p>
-  {/if}
   <div class="gs">
     <header class="ghead reveal">
       <div class="eyebrow">Get started</div>
@@ -288,7 +270,7 @@ recorder.agent_finish(final_output="Task complete")</pre>
   .picker button{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:9px 16px;background:transparent;color:var(--soft);border:1px solid var(--line);cursor:pointer;transition:.14s}
   .picker button:hover{color:var(--white);border-color:var(--white)}
   .picker button.on{background:var(--air);color:#fff;border-color:var(--air)}
-  .hint{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:10px}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--white);margin-top:10px}
 
   .explain{margin-top:40px}
   .explain h2{font-size:22px;margin-bottom:16px}
@@ -296,7 +278,7 @@ recorder.agent_finish(final_output="Task complete")</pre>
   .xc{padding:18px}
   .xc .cn{font-family:var(--display);font-size:15px;font-weight:600;margin-bottom:8px}
   .xc p{font-size:12.5px;color:var(--soft);line-height:1.55}
-  .note{font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;margin-top:16px;border-left:2px solid var(--air);padding-left:14px}
+  .note{font-family:var(--mono);font-size:11px;color:var(--white);line-height:1.7;margin-top:16px;border-left:2px solid var(--air);padding-left:14px}
 
   .step{margin-top:44px}
   .sh{display:flex;align-items:center;gap:14px;margin-bottom:14px}
@@ -322,16 +304,16 @@ recorder.agent_finish(final_output="Task complete")</pre>
   .cmd:hover{border-color:rgba(230,57,70,.45)}
   .cmd .cl{font-family:var(--mono);font-size:13px;color:var(--white);word-break:break-all}
   .cmd .pr{color:var(--air2);margin-right:8px}
-  .cmd .cc{font-family:var(--mono);font-size:10.5px;color:var(--faint);flex:none}
+  .cmd .cc{font-family:var(--mono);font-size:10.5px;color:var(--white);flex:none}
 
   .termout{margin:12px 0;border:1px solid var(--line);background:#080d1a}
   .tb{display:flex;align-items:center;gap:7px;padding:9px 14px;border-bottom:1px solid var(--line2)}
   .tb .d{width:10px;height:10px;border-radius:50%}
   .tb .d.r{background:#ff5f56}.tb .d.y{background:#ffbd2e}.tb .d.g{background:#27c93f}
-  .tb .tl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-left:8px}
+  .tb .tl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--white);margin-left:8px}
   .tbody{padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.8}
   .tbody .ln{color:var(--white)} .tbody .pr{color:var(--air2);margin-right:8px}
-  .tbody .muted{color:var(--faint)} .tbody .ok{color:var(--good)}
+  .tbody .muted{color:var(--white)} .tbody .ok{color:var(--good)}
 
   .dd{margin-top:14px;border:1px solid var(--line);background:var(--navy1);padding:12px 16px}
   .dd summary{font-size:13px;color:var(--soft);cursor:pointer;font-weight:600}
