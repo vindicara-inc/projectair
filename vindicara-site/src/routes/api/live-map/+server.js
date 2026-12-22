@@ -1,30 +1,25 @@
-// Live map data, keyless. Real visitor locations come from the in-memory
-// visitor store (server-side offline IP lookup, no Google, no API key), plus the
-// real PyPI install count. Fails soft: empty map + count if anything is missing.
+// Live map data, keyless. Visitor locations come from the in-memory visitor
+// store (server-side offline IP lookup, no Google, no API key). Installs come
+// live from the public PyPI download dataset (see $lib/server/installs.js).
+// Fails soft: an empty map and no count if a source is missing.
 import { json } from '@sveltejs/kit';
 import { snapshot } from '$lib/server/visitors.js';
-import { INSTALLERS, INSTALLER_MAX } from '$lib/server/installs.js';
+import { installStats } from '$lib/server/installs.js';
 
 export const prerender = false;
 
-/** @param {typeof globalThis.fetch} fetch */
-async function installsMonth(fetch) {
-  try {
-    const res = await fetch('https://pypistats.org/api/packages/projectair/recent');
-    if (res.ok) {
-      const j = await res.json();
-      const n = j?.data?.last_month;
-      if (typeof n === 'number' && n > 0) return n;
-    }
-  } catch (_) { /* fall through */ }
-  return null;
-}
-
-export async function GET({ fetch, setHeaders }) {
+export async function GET({ setHeaders }) {
   setHeaders({ 'cache-control': 'public, max-age=30' });
   /** @type {{ active: any[], footprint: any[], mode: string }} */
   let map = { active: [], footprint: [], mode: 'visitors' };
   try { map = snapshot(); } catch (e) { map = { active: [], footprint: [], mode: 'error' }; }
-  const installs = await installsMonth(fetch);
-  return json({ ...map, installers: INSTALLERS, installerMax: INSTALLER_MAX, installsMonth: installs });
+  const stats = await installStats();
+  return json({
+    ...map,
+    installers: stats?.countries ?? [],
+    installerMax: stats?.max ?? 1,
+    installsMonth: stats ? stats.total : null,
+    installsFrom: stats?.from ?? null,
+    installsTo: stats?.to ?? null
+  });
 }
