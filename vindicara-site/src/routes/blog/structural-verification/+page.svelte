@@ -126,7 +126,7 @@ $ air verify-intent my-chain.jsonl
       <p>Project <span class="air">AIR</span> is open source. Structural Verification ships in the latest release.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair">View on GitHub</a>
-        <a class="btn ghost" href="https://packages.vindicara.io/">pip install projectair</a>
+        <a class="btn ghost" href="/get-started">Install Project AIR</a>
       </div>
     </div>
 
