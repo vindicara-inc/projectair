@@ -1,6 +1,7 @@
 <script>
   // @ts-nocheck
   import { onMount } from 'svelte';
+  import { jsonLd, softwareApplication } from '$lib/seo/structured-data.js';
   import SiteHeader from '$lib/components/SiteHeader.svelte';
 
   onMount(() => {
@@ -32,6 +33,8 @@
 
 <svelte:head>
   <title>Project AIR · The accountability layer for AI agents</title>
+  <meta name="description" content="Project AIR signs what your AI agents do, binds actions to the human who authorized them, and anchors the record to a public log. Open source, Apache 2.0." />
+  {@html jsonLd(softwareApplication)}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">

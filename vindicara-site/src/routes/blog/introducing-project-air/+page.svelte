@@ -4,14 +4,14 @@
 
 <svelte:head>
   <title>Introducing Project AIR: Evidence-Grade Infrastructure for Accountable AI Agents | Vindicara Blog</title>
-  <meta name="description" content="Project AIR 1.0 ships a five-layer forensic stack for AI agents: signed intent capsules, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent chain of custody. MIT-licensed, open source, on PyPI today." />
+  <meta name="description" content="Project AIR 1.0 ships a five-layer forensic stack for AI agents: signed intent capsules, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent chain of custody. Open source under Apache 2.0." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://vindicara.io/blog/introducing-project-air" />
   <meta property="og:title" content="Introducing Project AIR: Evidence-Grade Infrastructure for Accountable AI Agents" />
-  <meta property="og:description" content="Signed forensic chains, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent trust. Open source on PyPI today." />
+  <meta property="og:description" content="Signed forensic chains, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent trust. Open source under Apache 2.0." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Introducing Project AIR: Evidence-Grade Infrastructure for Accountable AI Agents" />
-  <meta name="twitter:description" content="Signed forensic chains, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent trust. Open source on PyPI today." />
+  <meta name="twitter:description" content="Signed forensic chains, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent trust. Open source under Apache 2.0." />
   <meta name="keywords" content="AI agent security, AI agent audit trail, AI agent accountability, AI agent forensics, OWASP agentic security, AI governance, signed intent capsule, AI compliance, AI agent monitoring" />
   {@html `<script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
@@ -19,7 +19,7 @@
     "headline": "Introducing Project AIR: Evidence-Grade Infrastructure for Accountable AI Agents",
     "description": "Project AIR 1.0 ships a five-layer forensic stack for AI agents: signed intent capsules, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent chain of custody.",
     "datePublished": "2026-05-26",
-    "dateModified": "2026-05-26",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Person",
       "name": "Kevin Minn",
@@ -31,7 +31,7 @@
       "url": "https://vindicara.io",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://vindicara.io/vindicara-logo.png"
+        "url": "https://vindicara.io/logo-300.png"
       }
     },
     "mainEntityOfPage": "https://vindicara.io/blog/introducing-project-air",
@@ -45,11 +45,11 @@
     <h1>Introducing Project <span class="air">AIR</span></h1>
     <p class="sub">Evidence-grade infrastructure for accountable AI agents.</p>
     <p class="muted">May 26, 2026 · Kevin Minn</p>
-    <p>Every agent decision, signed. Every action, tamper-evident. Every chain, anchored to public infrastructure anyone can verify. MIT-licensed and on PyPI today.</p>
+    <p>Every agent decision, signed. Every action, tamper-evident. Every chain, anchored to public infrastructure anyone can verify. Open source under the Apache License 2.0.</p>
 
     <h2>What Project <span class="air">AIR</span> is</h2>
     <p>Project <span class="air">AIR</span> writes a <strong>Signed Intent Capsule</strong> for every AI agent decision. Each capsule carries a BLAKE3 content hash and an Ed25519 signature, chained to the previous step. The chain root is anchored to <a href="https://docs.sigstore.dev/">Sigstore Rekor</a> (a public transparency log) and RFC 3161 trusted timestamps. The result is evidence that survives subpoena, survives the vendor, and survives the auditor's first question.</p>
-    <pre class="code">pip install projectair
+    <pre class="code">pip install projectair --index-url https://packages.vindicara.io/simple/
 air demo</pre>
     <p>That is the entire cold start. Two commands, ten seconds, and you have a signed forensic chain with 16 detectors running over it. No API keys, no cloud account, no agent wiring required.</p>
 
@@ -122,9 +122,9 @@ FAILED: 2 violations against declared intent
 
     <div class="card callout">
       <h3>Try it now</h3>
-      <pre class="code">pip install projectair &amp;&amp; air demo</pre>
+      <pre class="code">pip install projectair --index-url https://packages.vindicara.io/simple/ &amp;&amp; air demo</pre>
       <div class="ctas">
-        <a class="btn" href="https://github.com/vindicara-inc/vindicara">View on GitHub</a>
+        <a class="btn" href="https://github.com/vindicara-inc/projectair">View on GitHub</a>
         <a class="btn ghost" href="/pricing">Pricing</a>
         <a class="btn ghost" href="/blog/secure-ai-agents-5-minutes">5-Minute Quickstart</a>
       </div>

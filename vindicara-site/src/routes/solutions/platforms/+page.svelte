@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>AI agent platforms · Project AIR — provable accountability you can ship to your users</title>
-  <meta name="description" content="Embed Project AIR in your agent platform and hand every customer signed, anchored proof of what their agents did and why. Execution and intent observability, mapped to EU AI Act, NIST AI RMF, ISO 42001, SOC 2 and GDPR — as your feature." />
+  <title>AI agent platforms · Project AIR: provable accountability you can ship to your users</title>
+  <meta name="description" content="Embed Project AIR in your agent platform and hand every customer signed, anchored proof of what their agents did and why. Execution and intent observability, mapped to EU AI Act, NIST AI RMF, ISO 42001, SOC 2 and GDPR, as your feature." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -142,7 +142,7 @@
         <a class="pb" href="/contact">Talk to us</a>
       </div>
     </div>
-    <p class="payline">The OSS <span class="air">AIR</span> SDK is on PyPI today, Apache-2.0-licensed: start embedding in an afternoon, then turn on multi-tenant chains, replay and framework reports when your customers ask.</p>
+    <p class="payline">The OSS <span class="air">AIR</span> SDK is available today, Apache-2.0-licensed: start embedding in an afternoon, then turn on multi-tenant chains, replay and framework reports when your customers ask.</p>
   </section>
 
   <!-- close -->
@@ -156,7 +156,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

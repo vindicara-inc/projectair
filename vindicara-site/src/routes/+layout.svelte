@@ -2,6 +2,7 @@
   import '$lib/styles/app.css';
   import { afterNavigate } from '$app/navigation';
   import { page } from '$app/stores';
+  import { jsonLd, organization } from '$lib/seo/structured-data.js';
   let { children } = $props();
 
   // One self-referencing canonical per page, emitted centrally so every route
@@ -29,5 +30,8 @@
     }
   });
 </script>
-<svelte:head><link rel="canonical" href={canonical} /></svelte:head>
+<svelte:head>
+  <link rel="canonical" href={canonical} />
+  {@html jsonLd(organization)}
+</svelte:head>
 {@render children()}

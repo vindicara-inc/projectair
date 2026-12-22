@@ -8,7 +8,10 @@
     { n: 'Compliance-as-Code', d: 'Turns the runtime log into audit-ready evidence inputs.' }
   ];
 </script>
-<svelte:head><title>Vindicara · About</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · About</title>
+  <meta name="description" content="Vindicara builds Project AIR, a record of who authorized an AI agent and what that agent did. How the company started and why it focuses on proof." />
+</svelte:head>
 
 <AppShell active="about" title="about" scroll={true}>
   <div class="prose">
@@ -39,7 +42,7 @@
 
     <div class="dogfood">
       <div class="dh">We run on our own infrastructure</div>
-      <p>Every request to this site is recorded as a signed AgDR chain using the same airsdk library you install from PyPI, anchored to public Sigstore Rekor every 60 seconds and published as redacted JSONL. The trust contract is identical to what we sell: signed at the moment of action, not reconstructed from logs.</p>
+      <p>Every request to this site is recorded as a signed AgDR chain using the same airsdk library you install, anchored to public Sigstore Rekor every 60 seconds and published as redacted JSONL. The trust contract is identical to what we sell: signed at the moment of action, not reconstructed from logs.</p>
     </div>
 
     <div class="backed">

@@ -1,5 +1,6 @@
 // Single source of truth for the blog index and the /rss.xml feed. Dates are
 // ISO (YYYY-MM-DD); display formatting happens at the call site. Newest first.
+// `updated` is set when a published post is corrected; it dates the sitemap entry.
 export const posts = [
   {
     title: 'Acute Myeloid Leukemia in 2026: Symptoms, Diagnosis, Classification, Treatment',
@@ -13,21 +14,24 @@ export const posts = [
     description: 'How NemoGuard NIM classifier verdicts become signed detector findings in the AIR evidence chain.',
     tag: 'Engineering',
     href: '/blog/nvidia-inception-nemoguard-second-opinion',
-    date: '2026-06-10'
+    date: '2026-06-10',
+    updated: '2026-12-21'
   },
   {
     title: '88% of AI Agent Deployments Had a Security Incident. 6% Have a Budget to Fix It.',
     description: 'The state of AI agent accountability in 2026: the incidents, the converging regulatory deadlines, and the evidence infrastructure gap.',
     tag: 'Strategy',
     href: '/blog/ai-agent-accountability-crisis-2026',
-    date: '2026-05-27'
+    date: '2026-05-27',
+    updated: '2026-12-21'
   },
   {
     title: 'Introducing Project AIR',
     description: 'Evidence-grade infrastructure for accountable AI agents: signed intent capsules, 16 OWASP-mapped detectors, causal explanation, Auth0 containment, and cross-agent chain of custody.',
     tag: 'Launch',
     href: '/blog/introducing-project-air',
-    date: '2026-05-26'
+    date: '2026-05-26',
+    updated: '2026-12-21'
   },
   {
     title: 'They Check Messages. We Check Missions.',
@@ -41,35 +45,40 @@ export const posts = [
     description: 'The HIPAA Security Rule NPRM makes audit controls mandatory. AI agents touching PHI need cryptographic evidence chains, not application logs.',
     tag: 'Compliance',
     href: '/blog/hipaa-ai-audit-problem',
-    date: '2026-05-12'
+    date: '2026-05-12',
+    updated: '2026-12-21'
   },
   {
     title: 'Forensic Evidence for NemoClaw: HIPAA Audit Trails for Sandboxed Clinical AI',
     description: 'NVIDIA NemoClaw controls what clinical AI agents can do. Project AIR proves what they did. Prevention plus evidence for regulated healthcare.',
     tag: 'Engineering',
     href: '/blog/nemoclaw-forensic-evidence',
-    date: '2026-05-12'
+    date: '2026-05-12',
+    updated: '2026-12-21'
   },
   {
     title: 'What happens after an AI agent does something it shouldn’t?',
     description: 'A map of AI agent security tooling, and the post-incident forensic layer most teams don’t realize they’re missing.',
     tag: 'Strategy',
     href: '/blog/forensic-layer-market-map',
-    date: '2026-05-02'
+    date: '2026-05-02',
+    updated: '2026-12-21'
   },
   {
     title: 'Implementing Trustworthy Agents: A Forensic Evidence Layer for Production',
     description: 'Anthropic’s paper on trustworthy agents names three ecosystem gaps. Project AIR is our answer to evidence sharing and open standards.',
     tag: 'Strategy',
     href: '/blog/trustworthy-agents-forensic-evidence',
-    date: '2026-04-24'
+    date: '2026-04-24',
+    updated: '2026-12-21'
   },
   {
     title: 'Run your first air trace in 5 minutes',
-    description: 'From pip install projectair to a signed forensic timeline of your LangChain agent in under five minutes.',
+    description: 'From install to a signed forensic timeline of your LangChain agent in under five minutes.',
     tag: 'Engineering',
     href: '/blog/secure-ai-agents-5-minutes',
-    date: '2026-04-02'
+    date: '2026-04-02',
+    updated: '2026-12-21'
   },
   {
     title: 'EU AI Act Article 72: A Developer’s Guide to Post-Market Monitoring',

@@ -4,6 +4,7 @@
   import LiveMap from '$components/LiveMap.svelte';
 
   import { SNIPPETS, shellHeader } from '$lib/console/screens/keys/snippets';
+  import { jsonLd, softwareApplication } from '$lib/seo/structured-data.js';
 
   let plat = $state<'mac' | 'windows' | 'linux'>('mac');
   let copied = $state('');
@@ -32,6 +33,7 @@
 <svelte:head>
   <title>Project AIR · Get started</title>
   <meta name="description" content="Install Project AIR and produce your first signed forensic report in minutes. A plain-language, step-by-step guide for macOS, Windows, and Linux, written for people who do not write code." />
+  {@html jsonLd(softwareApplication)}
 </svelte:head>
 
 <AppShell active="get-started" title="get started" scroll={true} dots={false}>
@@ -87,10 +89,10 @@
 
     <!-- STEP 1 -->
     <section class="step reveal">
-      <div class="sh"><span class="badge">1</span><h2>Make sure you have Python 3.12 or newer</h2></div>
+      <div class="sh"><span class="badge">1</span><h2>Make sure you have Python 3.10 or newer</h2></div>
       <p class="sp">Project AIR runs on Python, a free programming language your computer may already have. First, check. Copy this line into your terminal and press enter.</p>
       {@render cmd(plat === 'windows' ? 'python --version' : 'python3 --version', 'pyver')}
-      <p class="sp">If you see a number like <code>Python 3.12.4</code> or higher, you are set. Skip to Step 2. If you see an error, or a number below 3.12, install Python:</p>
+      <p class="sp">If you see a number like <code>Python 3.10.0</code> or higher, you are set. Skip to Step 2. If you see an error, or a number below 3.10, install Python:</p>
       {#if plat === 'mac'}
         <div class="opt"><div class="ol">Easiest</div><p>Install <a href="https://brew.sh" target="_blank" rel="noopener">Homebrew</a> if you do not have it, then run:</p></div>
         {@render cmd('brew install python@3.13', 'pyinst')}
@@ -122,11 +124,11 @@
         {@render cmd('python3 -m pipx ensurepath', 'pipx2')}
       {/if}
       <p class="sp">Now install Project AIR itself:</p>
-      {@render cmd('pipx install projectair', 'install')}
+      {@render cmd('pipx install projectair --index-url https://packages.vindicara.io/simple/', 'install')}
       <details class="dd">
         <summary>Already comfortable with Python? Use pip instead.</summary>
-        <p class="sp">Inside a virtual environment or project, you can run <code>pip install projectair</code>. The package name on PyPI is <code>projectair</code>; the command it gives you is <code>air</code>.</p>
-        {@render cmd('pip install projectair', 'pip')}
+        <p class="sp">Inside a virtual environment or project, you can use pip. <span class="air">AIR</span> is published on its own package index, so keep the <code>--index-url</code> flag. The package name is <code>projectair</code>; the command it gives you is <code>air</code>.</p>
+        {@render cmd('pip install projectair --index-url https://packages.vindicara.io/simple/', 'pip')}
       </details>
     </section>
 
@@ -134,7 +136,7 @@
     <section class="step reveal">
       <div class="sh"><span class="badge">3</span><h2>Check that it worked</h2></div>
       <p class="sp">Ask the tool for its version. You should see a version number, not an error.</p>
-      {@render cmd('air --version', 'ver')}
+      {@render cmd('air version', 'ver')}
       <p class="sp">Now run the demo. This is the moment it all becomes real.</p>
       {@render cmd('air demo', 'demo')}
       <div class="termout">
@@ -223,14 +225,14 @@ recorder.agent_finish(final_output="Task complete")</pre>
         </div>
         <div class="tsi">
           <h3>Python version too old</h3>
-          <p>Project AIR needs Python 3.12 or newer. Check with <code>{plat === 'windows' ? 'python' : 'python3'} --version</code>. If you have several versions, target one explicitly, for example <code>python3.13 -m pip install projectair</code>.</p>
+          <p>Project AIR needs Python 3.10 or newer. Check with <code>{plat === 'windows' ? 'python' : 'python3'} --version</code>. If you have several versions, target one explicitly, for example <code>python3.13 -m pip install projectair --index-url https://packages.vindicara.io/simple/</code>.</p>
         </div>
         <div class="tsi">
           <h3>Permission errors during install</h3>
           {#if plat === 'windows'}
-            <p>Avoid running as Administrator for installs. Prefer pipx, which isolates the install for you. As a fallback, <code>pip install --user projectair</code>.</p>
+            <p>Avoid running as Administrator for installs. Prefer pipx, which isolates the install for you. As a fallback, <code>pip install --user projectair --index-url https://packages.vindicara.io/simple/</code>.</p>
           {:else}
-            <p>Never use <code>sudo pip install</code>. Use pipx, or create a virtual environment: <code>python3 -m venv .venv && source .venv/bin/activate && pip install projectair</code>.</p>
+            <p>Never use <code>sudo pip install</code>. Use pipx, or create a virtual environment: <code>python3 -m venv .venv && source .venv/bin/activate && pip install projectair --index-url https://packages.vindicara.io/simple/</code>.</p>
           {/if}
         </div>
         <div class="tsi">

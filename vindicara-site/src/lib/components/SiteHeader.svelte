@@ -89,7 +89,7 @@
         <a class="pcard" href="/prove"><div class="pc-h">Prove</div><div class="pc-d">Signed, anchored, independently verifiable.</div><div class="pc-l">Learn more →</div></a>
         <a class="pcard" href="/protect"><div class="pc-h">Protect</div><div class="pc-d">Halt agents before harm, not after.</div><div class="pc-l">Learn more →</div></a>
         <a class="pcard" href="/monitor"><div class="pc-h">Monitor</div><div class="pc-d">16 detectors, every action, live.</div><div class="pc-l">Learn more →</div></a>
-        <a class="pcard" href="/get-started"><div class="pc-h"><span class="air">AIR</span> SDK &amp; CLI</div><div class="pc-d">Open source, on PyPI. Start in an afternoon.</div><div class="pc-l">Learn more →</div></a>
+        <a class="pcard" href="/get-started"><div class="pc-h"><span class="air">AIR</span> SDK &amp; CLI</div><div class="pc-d">Open source, Apache 2.0. Start in an afternoon.</div><div class="pc-l">Learn more →</div></a>
         <a class="pcard" href="/flightdeck?demo=1"><div class="pc-h">FlightDeck</div><div class="pc-d">The operator cockpit for your fleet.</div><div class="pc-l">See the demo →</div></a>
         <a class="pcard" href="/pricing"><div class="pc-h"><span class="air">AIR</span> Cloud</div><div class="pc-d">Hosted ingestion, retention, alerting.</div><div class="pc-l">Learn more →</div></a>
         <a class="pcard" href="/admissibility"><div class="pc-h">Admissibility</div><div class="pc-d">Self-authenticating, FRE 902(13)–(14).</div><div class="pc-l">Learn more →</div></a>
@@ -120,7 +120,7 @@
       </div>
       <div class="col hl">
         <h4>Highlights</h4>
-        <a class="hcard" href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener"><div class="ht">Open source on PyPI</div><div class="hd">Apache-2.0-licensed. Install projectair and verify every line.</div></a>
+        <a class="hcard" href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener"><div class="ht">Open source on GitHub</div><div class="hd">Apache-2.0-licensed. Install projectair and verify every line.</div></a>
       </div>
     </div>
   </div>

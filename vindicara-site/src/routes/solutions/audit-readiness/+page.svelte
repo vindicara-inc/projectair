@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-  <title>Audit readiness · Project AIR — walk into the assessment with the agent layer covered</title>
+  <title>Audit readiness · Project AIR: walk into the assessment with the agent layer covered</title>
   <meta name="description" content="Mid-prep for SOC 2, HIPAA, ISO 42001 or EU AI Act? Your tooling logs humans and infrastructure but goes dark on what the agents did. Project AIR collects that evidence continuously, so readiness is a posture, not a fire drill." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
@@ -141,7 +141,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

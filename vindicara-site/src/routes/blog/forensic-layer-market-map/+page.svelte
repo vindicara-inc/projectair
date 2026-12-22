@@ -18,6 +18,7 @@
     "headline": "What happens after an AI agent does something it shouldn't?",
     "description": "A map of AI agent security tooling, and the layer most teams don't realize they're missing.",
     "datePublished": "2026-05-02",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Person",
       "name": "Kevin Minn",
@@ -82,7 +83,7 @@
     <p>Below the SIEM layer is <strong>AWS CloudTrail</strong>, <strong>GuardDuty</strong>, and equivalents from GCP and Azure. These are infrastructure-level. They tell you a Lambda invoked another Lambda. They are agent-blind by design.</p>
     <p>In the agent-aware corner, there are two pieces worth naming.</p>
     <p>First, <strong>AgDR</strong> (the Agent Data Record format), originated by accountability.ai and the work of Mahmoud Mohamed Anwar (me2resh). AgDR is an open schema specification for signed agent records. It defines a record envelope, a payload structure, a signing primitive, and a verification model designed specifically for agent forensics. It is the closest thing the field has to a canonical schema for this layer. We adopted it.</p>
-    <p>Second, <strong>Project <span class="air">AIR</span></strong>, the open source SDK and CLI we ship as <code>projectair</code> on PyPI under MIT. <span class="air">AIR</span> is the reference implementation that produces AgDR-format Signed Intent Capsules from running agents. The capsule is signed with Ed25519 over a BLAKE3-hashed payload, chained to the previous capsule in the session, verifiable with a published key, and emitted in real time as the agent runs. <span class="air">AIR</span> ships 16 detectors: 10 covering the OWASP Top 10 for Agentic Applications (ASI01 through ASI10), 3 covering the OWASP Top 10 for LLM Applications categories most relevant to agent runtimes (LLM01 prompt injection, LLM06 sensitive information disclosure, LLM04 model denial of service), and 3 <span class="air">AIR</span>-native detectors (forensic chain integrity, plus NemoGuard safety and corroboration). 14 run offline out of the box; the 2 NemoGuard detectors activate with an NVIDIA NemoGuard NIM. ASI10 is implemented as Zero-Trust behavioral-scope enforcement against an operator-declared scope, which is what the OWASP spec mitigation describes. It is not anomaly detection. The learned-baseline anomaly variant is on the roadmap.</p>
+    <p>Second, <strong>Project <span class="air">AIR</span></strong>, the open source SDK and CLI we ship as <code>projectair</code> under Apache 2.0. <span class="air">AIR</span> is the reference implementation that produces AgDR-format Signed Intent Capsules from running agents. The capsule is signed with Ed25519 over a BLAKE3-hashed payload, chained to the previous capsule in the session, verifiable with a published key, and emitted in real time as the agent runs. <span class="air">AIR</span> ships 16 detectors: 10 covering the OWASP Top 10 for Agentic Applications (ASI01 through ASI10), 3 covering the OWASP Top 10 for LLM Applications categories most relevant to agent runtimes (LLM01 prompt injection, LLM06 sensitive information disclosure, LLM04 model denial of service), and 3 <span class="air">AIR</span>-native detectors (forensic chain integrity, plus NemoGuard safety and corroboration). 14 run offline out of the box; the 2 NemoGuard detectors activate with an NVIDIA NemoGuard NIM. ASI10 is implemented as Zero-Trust behavioral-scope enforcement against an operator-declared scope, which is what the OWASP spec mitigation describes. It is not anomaly detection. The learned-baseline anomaly variant is on the roadmap.</p>
     <p><span class="air">AIR</span> also ships <code>air report article72</code>, an EU AI Act Article 72 post-market monitoring evidence generator. We believe we are the only OSS project shipping that today.</p>
     <p>That is the layer. SIEMs that do not model agent semantics. Infrastructure logs that are agent-blind. AgDR as the open schema. <span class="air">AIR</span> as the OSS reference SDK that produces it.</p>
 
@@ -102,17 +103,17 @@
       <li>Forensics records every agent action in a signed, tamper-evident form, so when prevention misses something and observability flags it late, there is a record that holds up to scrutiny.</li>
     </ol>
     <p>In conversations with teams running agents in production, most have layers 1 and 2 in some form. Layer 3, for agent semantics specifically, is the one most teams have not built. Some have nothing. Some have application logs they assume will hold up if needed. A small number have built bespoke signing on top of their observability, which is good but expensive to maintain.</p>
-    <p>Project <span class="air">AIR</span> is our contribution to making the third layer cheap to adopt. MIT license. Pip install. Sixty-second demo. Drop the callback into your LangChain agent or wrap your OpenAI client and you are emitting signed records.</p>
+    <p>Project <span class="air">AIR</span> is our contribution to making the third layer cheap to adopt. Apache 2.0 license. Pip install. Sixty-second demo. Drop the callback into your LangChain agent or wrap your OpenAI client and you are emitting signed records.</p>
 
     <h2>What we shipped</h2>
-    <p><code>projectair</code> 0.3.2 is live on PyPI under MIT license. Ten detectors covering the full OWASP Top 10 for Agentic Applications shipped in 0.3.0 on April 22, alongside the Article 72 evidence generator. 0.3.1 added a LlamaIndex integration. 0.3.2 added the Google Gemini SDK and Google ADK integrations.</p>
-    <pre class="code">pip install projectair
+    <p>When this post was published, <code>projectair</code> 0.3.2 was the current release, under the MIT license. Releases from 1.4.0 are Apache 2.0 and ship on <a href="https://packages.vindicara.io/">packages.vindicara.io</a>. Ten detectors covering the full OWASP Top 10 for Agentic Applications shipped in 0.3.0 on April 22, alongside the Article 72 evidence generator. 0.3.1 added a LlamaIndex integration. 0.3.2 added the Google Gemini SDK and Google ADK integrations.</p>
+    <pre class="code">pip install projectair --index-url https://packages.vindicara.io/simple/
 air demo</pre>
     <p>Sixty seconds, end to end. You see signed Intent Capsules emitted as the demo agent runs, the chain verified, and a forensic report generated. From there, drop the callback into your real agent: one line for LangChain, a wrap for OpenAI, Anthropic, LlamaIndex, Gemini, or ADK, and you are recording.</p>
-    <p>The schema is AgDR-compatible, with credit to accountability.ai and Mahmoud Mohamed Anwar (me2resh). The reference implementation is open source under MIT, open contribution, open standard.</p>
+    <p>The schema is AgDR-compatible, with credit to accountability.ai and Mahmoud Mohamed Anwar (me2resh). The reference implementation is open source under Apache 2.0, open contribution, open standard.</p>
 
     <h2>Try it</h2>
-    <pre class="code">pip install projectair
+    <pre class="code">pip install projectair --index-url https://packages.vindicara.io/simple/
 air demo</pre>
     <p>Source: <a href="https://github.com/vindicara-inc/projectair">github.com/vindicara-inc/projectair</a>. Issues, PRs, and security disclosures welcome. If you are evaluating for a regulated workload, the Article 72 generator is in the OSS package today.</p>
   </article>

@@ -19,7 +19,7 @@
     "headline": "The New HIPAA AI Audit Problem (and How to Solve It)",
     "description": "The January 2025 HIPAA Security Rule NPRM eliminates addressable safeguards for AI systems accessing PHI. Learn how cryptographic evidence chains solve the compliance gap.",
     "datePublished": "2026-05-12",
-    "dateModified": "2026-05-12",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Person",
       "name": "Kevin Minn",
@@ -68,7 +68,7 @@
 
     <h2>The solution: cryptographic evidence chains</h2>
     <p>The fix is to treat every AI agent interaction as a signed forensic event, not a log line. Each step the agent takes (reading a lab result, generating a recommendation, writing to the chart) becomes a <strong>Signed Intent Capsule</strong>: a JSON record content-hashed with BLAKE3 and signed with Ed25519. Each capsule's signature covers both its own content hash and the previous capsule's hash, forming a tamper-evident linked chain.</p>
-    <p>This is what <a href="https://pypi.org/project/projectair/" target="_blank" rel="noopener noreferrer">Project <span class="air">AIR</span></a> builds. Here is what it looks like for a clinical AI agent:</p>
+    <p>This is what <a href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener noreferrer">Project <span class="air">AIR</span></a> builds. Here is what it looks like for a clinical AI agent:</p>
     <pre class="code">$ air demo --healthcare
 
   Project AIR: Healthcare Demo (HIPAA-Aligned)
@@ -127,13 +127,13 @@ recorder.tool_end(tool_output="HbA1c: 8.4%...")</pre>
     <p>The NPRM comment period closed in March 2025. The final rule is expected later this year. But waiting for finalization is the wrong move: the core audit requirements (164.312(b), (c), (d)) are already in the existing Security Rule. The NPRM makes them harder to avoid, not new.</p>
     <p>If you are deploying AI agents in a HIPAA-covered environment, three steps:</p>
     <ol>
-      <li><strong>Instrument your agents now.</strong> <code>pip install projectair</code> and add <code>AIRRecorder</code> to your clinical AI pipeline. The SDK is MIT-licensed, runs locally, and produces HIPAA-grade audit evidence from day one.</li>
+      <li><strong>Instrument your agents now.</strong> <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code> and add <code>AIRRecorder</code> to your clinical AI pipeline. The SDK is Apache-2.0-licensed, runs locally, and produces HIPAA-grade audit evidence from day one.</li>
       <li><strong>Run <code>air demo --healthcare</code>.</strong> See the full clinical scenario in 30 seconds. Show your compliance officer. It maps directly to the CFR sections they care about.</li>
       <li><strong>Connect to <span class="air">AIR</span> Cloud.</strong> Stream capsules to <a href="https://cloud.vindicara.io">cloud.vindicara.io</a> for a live forensic dashboard your security and compliance teams can monitor without touching the agent code.</li>
     </ol>
 
     <div class="card callout">
-      <p><strong>Project <span class="air">AIR</span></strong> is open source at <a href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener noreferrer">github.com/vindicara-inc/projectair</a> and on PyPI as <code>projectair</code>. The healthcare demo ships in version 0.8.1+. Questions? <a href="mailto:support@vindicara.io">support@vindicara.io</a>.</p>
+      <p><strong>Project <span class="air">AIR</span></strong> is open source at <a href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener noreferrer">github.com/vindicara-inc/projectair</a> and published as <code>projectair</code> on <a href="https://packages.vindicara.io/">packages.vindicara.io</a>. The healthcare demo ships in version 0.8.1+. Questions? <a href="mailto:support@vindicara.io">support@vindicara.io</a>.</p>
     </div>
   </article>
 </AppShell>

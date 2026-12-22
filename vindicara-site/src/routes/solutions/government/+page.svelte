@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-  <title>Government &amp; public sector · Project AIR — sovereign agent accountability</title>
+  <title>Government &amp; public sector · Project AIR: sovereign agent accountability</title>
   <meta name="description" content="Air-gapped and sovereign deployments can't reach public Sigstore. Project AIR runs a private Rekor v2 / Tessera transparency log inside your enclave, signed with FIPS-validated cryptography, so agent accountability clears DoD IL5/IL6 with no path out." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
@@ -176,7 +176,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

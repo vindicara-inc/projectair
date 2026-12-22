@@ -20,7 +20,10 @@
     { t: 'Your agents are in production now', d: 'And standard logs are mutable, gapped, and cannot prove they were not tampered with.' }
   ];
 </script>
-<svelte:head><title>Vindicara · Design Partner Program</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Design Partner Program</title>
+  <meta name="description" content="Join the Project AIR design partner program: free, hands-on integration into your production AI agents in return for feedback and an anonymized case study." />
+</svelte:head>
 
 <AppShell active="design-partner" title="design partners" scroll={true}>
   <div class="prose">
@@ -32,7 +35,7 @@
     <div class="prove">
       <div class="ph">Prove it before you sign anything</div>
       <ul>
-        <li><code>pip install projectair</code> then <code>air demo</code>: a real signed chain in under 30 seconds, no account, offline.</li>
+        <li><code>pip install projectair --index-url https://packages.vindicara.io/simple/</code> then <code>air demo</code>: a real signed chain in under 30 seconds, no account, offline.</li>
         <li>Verify our own production ops chain yourself on public Sigstore Rekor. Zero Vindicara infrastructure in the verification path.</li>
         <li>Read the admissibility architecture, designed for FRE 902(13) self-authentication and eIDAS mapping with honest disclosures, at <a href="/admissibility">/admissibility</a>.</li>
       </ul>

@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>ISO 42001 · Project AIR — operational evidence for your AI management system</title>
-  <meta name="description" content="ISO/IEC 42001:2023 asks for operational controls, monitoring, and records over your AI systems. For autonomous agents, Project AIR supplies the operational evidence — continuous monitoring and a signed record of what each agent did." />
+  <title>ISO 42001 · Project AIR: operational evidence for your AI management system</title>
+  <meta name="description" content="ISO/IEC 42001:2023 asks for operational controls, monitoring, and records over your AI systems. For autonomous agents, Project AIR supplies the operational evidence: continuous monitoring and a signed record of what each agent did." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -142,7 +142,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

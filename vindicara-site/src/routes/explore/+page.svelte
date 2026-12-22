@@ -46,7 +46,7 @@
         ['Structural Verification', "The deterministic floor agents can't talk past.", '/structural-verification'],
         ['Admissibility', 'Self-authenticating, FRE 902(13)–(14).', '/admissibility'],
         ['FlightDeck', 'The operator console for your fleet.', '/flightdeck'],
-        ['AIR SDK & CLI', 'Open source, on PyPI. Start in an afternoon.', '/get-started'],
+        ['AIR SDK & CLI', 'Open source, Apache 2.0. Start in an afternoon.', '/get-started'],
         ['Standards', 'How AIR maps to the frameworks.', '/standards'],
         ['Pricing', 'Free shows the shape; paid makes it provable.', '/pricing']
       ]
@@ -68,8 +68,8 @@
 </script>
 
 <svelte:head>
-  <title>Explore · Project AIR — everything in one place</title>
-  <meta name="description" content="The full directory of Project AIR — every solution by industry, use case and framework, every product, and every company resource, one line each." />
+  <title>Explore · Project AIR: everything in one place</title>
+  <meta name="description" content="The full directory of Project AIR: every solution by industry, use case and framework, every product, and every company resource, one line each." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -99,7 +99,7 @@
   {/each}
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

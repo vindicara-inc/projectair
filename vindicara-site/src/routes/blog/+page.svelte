@@ -4,6 +4,7 @@
 </script>
 <svelte:head>
   <title>Vindicara · Blog</title>
+  <meta name="description" content="Engineering, compliance, and strategy posts from the team building Project AIR: signed audit trails for AI agents, OWASP Agentic risks, HIPAA, and the EU AI Act." />
   <link rel="alternate" type="application/rss+xml" title="Vindicara Blog" href="https://vindicara.io/rss.xml" />
 </svelte:head>
 

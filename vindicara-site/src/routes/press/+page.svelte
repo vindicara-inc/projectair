@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Vindicara · Press</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Press</title>
+  <meta name="description" content="Company facts, press contact, and brand assets for Vindicara, the maker of Project AIR." />
+</svelte:head>
 
 <AppShell active="press" title="press" scroll={true}>
   <div class="prose">
@@ -17,7 +20,7 @@
     <h2>Company facts</h2>
     <ul>
       <li>Vindicara is a Delaware C-Corp founded in April 2026, building Project AIR, evidence-grade infrastructure for AI agents.</li>
-      <li>Project AIR is open source under the Apache License 2.0: github.com/vindicara-inc/projectair, installable with pip install projectair.</li>
+      <li>Project AIR is open source under the Apache License 2.0: github.com/vindicara-inc/projectair, installable with pip install projectair --index-url https://packages.vindicara.io/simple/ (Python 3.10+).</li>
       <li>Vindicara is a member of the NVIDIA Inception program.</li>
     </ul>
 

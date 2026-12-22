@@ -8,7 +8,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://vindicara.io/blog/nvidia-inception-nemoguard-second-opinion" />
   <meta property="og:title" content="An NVIDIA-Backed Second Opinion, Signed: NemoGuard Verdicts as Forensic Evidence" />
-  <meta property="og:description" content="How Project AIR records NVIDIA NemoGuard classifier verdicts into a tamper-evident, independently verifiable evidence chain. Shipped, on PyPI, MIT-licensed." />
+  <meta property="og:description" content="How Project AIR records NVIDIA NemoGuard classifier verdicts into a tamper-evident, independently verifiable evidence chain. Shipped and open source under Apache 2.0." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="An NVIDIA-Backed Second Opinion, Signed: NemoGuard Verdicts as Forensic Evidence" />
   <meta name="twitter:description" content="How Project AIR records NVIDIA NemoGuard classifier verdicts into a tamper-evident, independently verifiable evidence chain." />
@@ -19,7 +19,7 @@
     "headline": "An NVIDIA-Backed Second Opinion, Signed: NemoGuard Verdicts as Forensic Evidence",
     "description": "Vindicara, an NVIDIA Inception program member, ships NVIDIA integrations in Project AIR: NeMo Guardrails capture, NemoGuard NIM classifier verdicts as detector findings, and in-process NIM instrumentation.",
     "datePublished": "2026-06-10",
-    "dateModified": "2026-06-10",
+    "dateModified": "2026-12-21",
     "author": { "@type": "Person", "name": "Kevin Minn", "url": "https://vindicara.io" },
     "publisher": { "@type": "Organization", "name": "Vindicara", "url": "https://vindicara.io" },
     "mainEntityOfPage": "https://vindicara.io/blog/nvidia-inception-nemoguard-second-opinion",
@@ -33,7 +33,7 @@
     <h1>An NVIDIA-backed second opinion, signed</h1>
     <p class="muted">June 10, 2026 · Kevin Minn</p>
 
-    <p>Vindicara is a member of the NVIDIA Inception program, and Project <span class="air">AIR</span> ships real NVIDIA integrations today. Not a roadmap slide: code on PyPI, runnable with one API key. This post explains what those integrations do and why a safety classifier's verdict belongs inside a forensic evidence chain, not just in a log line.</p>
+    <p>Vindicara is a member of the NVIDIA Inception program, and Project <span class="air">AIR</span> ships real NVIDIA integrations today. Not a roadmap slide: open-source code, runnable with one API key. This post explains what those integrations do and why a safety classifier's verdict belongs inside a forensic evidence chain, not just in a log line.</p>
 
     <h2>The problem with verdicts that vanish</h2>
     <p>Safety rails make decisions constantly: this prompt looks like a jailbreak, this output violates content policy, this conversation drifted off its allowed topic. In most stacks those verdicts gate the action and then disappear. Six months later, when an auditor asks why the agent was allowed to proceed, the answer is a shrug. The rail did its job in the moment and left nothing for the record.</p>
@@ -50,7 +50,7 @@
     <h3>Any NIM endpoint, instrumented in-process</h3>
     <p>Any OpenAI-compatible NIM endpoint works through <code>instrument_openai</code>, so inference served from build.nvidia.com is captured the same way as any other provider. This is verified by a network-gated end-to-end test and a runnable demo that needs only an <code>NVIDIA_API_KEY</code>.</p>
 
-    <pre class="code">pip install projectair
+    <pre class="code">pip install projectair --index-url https://packages.vindicara.io/simple/
 export NVIDIA_API_KEY=nvapi-...
 python examples/nim_demo.py</pre>
 
@@ -61,7 +61,7 @@ python examples/nim_demo.py</pre>
     <p>The integration we are building toward binds NVIDIA's hardware root of trust into the same evidence chain: an NRAS-signed GPU attestation token recorded inside the Signed Intent Capsule, so the record proves not only what an agent did and who authorized it, but that it ran on verified NVIDIA confidential-computing hardware. That work is on the roadmap and labeled experimental until a reference workload runs end to end.</p>
 
     <div class="card callout">
-      <p><b>Try it.</b> The SDK and CLI are MIT-licensed and on PyPI. <code>pip install projectair && air demo</code> runs in under a minute.</p>
+      <p><b>Try it.</b> The SDK and CLI are open source under Apache 2.0. <code>pip install projectair --index-url https://packages.vindicara.io/simple/ && air demo</code> runs in under a minute.</p>
       <a class="btn" href="/overview">Get started</a>
     </div>
 

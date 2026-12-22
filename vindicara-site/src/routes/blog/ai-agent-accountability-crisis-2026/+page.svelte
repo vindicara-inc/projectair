@@ -19,7 +19,7 @@
     "headline": "88% of AI Agent Deployments Had a Security Incident. 6% Have a Budget to Fix It.",
     "description": "The state of AI agent accountability in 2026: incidents, regulations, and the infrastructure gap.",
     "datePublished": "2026-05-27",
-    "dateModified": "2026-05-27",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Person",
       "name": "Kevin Minn",
@@ -99,7 +99,7 @@
 
     <div class="card callout">
       <div class="eyebrow">Project <span class="air">AIR</span></div>
-      <p>Project <span class="air">AIR</span> is open-source, MIT-licensed infrastructure for cryptographically signed AI agent accountability. 16 detectors covering 100% of the OWASP Top 10 for Agentic Applications, five independently adoptable security layers, and court-supportable evidence chains anchored to public Sigstore Rekor.</p>
+      <p>Project <span class="air">AIR</span> is open-source, Apache-2.0-licensed infrastructure for cryptographically signed AI agent accountability. 16 detectors (10 OWASP Agentic, 3 OWASP LLM, 3 <span class="air">AIR</span>-native; ASI04 supply-chain coverage is partial, MCP only), five independently adoptable security layers, and court-supportable evidence chains anchored to public Sigstore Rekor.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair">View on GitHub</a>
         <a class="btn ghost" href="/overview">Get started</a>

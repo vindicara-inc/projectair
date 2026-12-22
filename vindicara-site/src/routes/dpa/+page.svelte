@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Vindicara · Data Processing Addendum</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Data Processing Addendum</title>
+  <meta name="description" content="The Vindicara Data Processing Addendum covering personal data processed on behalf of customers through the hosted services." />
+</svelte:head>
 
 <AppShell active="dpa" title="dpa" scroll={true}>
   <div class="prose">

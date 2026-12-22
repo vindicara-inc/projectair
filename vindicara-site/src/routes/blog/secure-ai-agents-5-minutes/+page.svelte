@@ -4,21 +4,21 @@
 
 <svelte:head>
   <title>Run your first `air trace` in 5 minutes | Vindicara Blog</title>
-  <meta name="description" content="From pip install projectair to a signed forensic timeline of your LangChain agent in under five minutes. The air CLI and airsdk are MIT-licensed and open source today." />
+  <meta name="description" content="From install to a signed forensic timeline of your LangChain agent in under five minutes. The air CLI and airsdk are Apache-2.0-licensed and open source today." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://vindicara.io/blog/secure-ai-agents-5-minutes" />
   <meta property="og:title" content="Run your first `air trace` in 5 minutes" />
-  <meta property="og:description" content="From pip install projectair to a signed forensic timeline of your LangChain agent in under five minutes. The air CLI and airsdk are MIT-licensed and open source today." />
+  <meta property="og:description" content="From install to a signed forensic timeline of your LangChain agent in under five minutes. The air CLI and airsdk are Apache-2.0-licensed and open source today." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Run your first `air trace` in 5 minutes" />
-  <meta name="twitter:description" content="From pip install projectair to a signed forensic timeline of your LangChain agent in under five minutes." />
+  <meta name="twitter:description" content="From install to a signed forensic timeline of your LangChain agent in under five minutes." />
   {@html `<script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Run your first `air trace` in 5 minutes",
-    "description": "From pip install projectair to a signed forensic timeline of your LangChain agent in under five minutes. The air CLI and airsdk are MIT-licensed and open source today.",
+    "description": "From install to a signed forensic timeline of your LangChain agent in under five minutes. The air CLI and airsdk are Apache-2.0-licensed and open source today.",
     "datePublished": "2026-04-02",
-    "dateModified": "2026-04-18",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Organization",
       "name": "Vindicara Security Research",
@@ -38,7 +38,7 @@
     <div class="eyebrow">Quickstart</div>
     <h1>Run your first <code>air trace</code> in 5 minutes</h1>
     <p class="muted">April 18, 2026 · Kevin Minn</p>
-    <p>From <code>pip install projectair</code> to a signed forensic timeline of your LangChain agent. The <code>air</code> CLI and <code>airsdk</code> are MIT-licensed and open source today.</p>
+    <p>From install to a signed forensic timeline of your LangChain agent. The <code>air</code> CLI and <code>airsdk</code> are Apache-2.0-licensed and open source today.</p>
 
     <h2>Why run <code>air</code> before you have an incident</h2>
     <p>Most teams reach for forensics after something breaks. By then, the trace is incomplete, the reasoning is gone, and the on-call engineer is stitching together logs from five systems at 2am. The teams that recover fast are the ones that were already writing a signed record of every agent decision before the incident.</p>
@@ -64,7 +64,7 @@ agent = AgentExecutor(callbacks=[handler], ...)`}</pre>
 
     <div class="card callout">
       <h3>Start the forensic record before the incident</h3>
-      <p><code>air</code> and <code>airsdk</code> are MIT-licensed and open source. One <code>pip install</code> and you have a signed chain.</p>
+      <p><code>air</code> and <code>airsdk</code> are Apache-2.0-licensed and open source. One <code>pip install</code> and you have a signed chain.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair?utm_source=blog&utm_medium=cta&utm_campaign=secure-ai-agents-5-minutes">View on GitHub</a>
         <a class="btn ghost" href="https://vindicara.io/#how-it-works?utm_source=blog&utm_medium=cta&utm_campaign=secure-ai-agents-5-minutes">How <span class="air">AIR</span> works</a>
@@ -96,7 +96,7 @@ agent = AgentExecutor(callbacks=[handler], ...)`}</pre>
 
     <div class="card callout">
       <h3>Your next incident is already on its way.</h3>
-      <p>Make sure you can prove what happened. <code>pip install projectair</code> and the record starts now.</p>
+      <p>Make sure you can prove what happened. <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code> and the record starts now.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair?utm_source=blog&utm_medium=cta&utm_campaign=secure-ai-agents-5-minutes">View on GitHub</a>
         <a class="btn ghost" href="https://vindicara.io/#how-it-works?utm_source=blog&utm_medium=cta&utm_campaign=secure-ai-agents-5-minutes">How <span class="air">AIR</span> works</a>

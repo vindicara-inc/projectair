@@ -25,7 +25,7 @@
       "@type": "Organization",
       "name": "Vindicara",
       "url": "https://vindicara.io",
-      "logo": { "@type": "ImageObject", "url": "https://vindicara.io/vindicara-logo.png" }
+      "logo": { "@type": "ImageObject", "url": "https://vindicara.io/logo-300.png" }
     },
     "mainEntityOfPage": "https://vindicara.io/blog/acute-myeloid-leukemia-guide",
     "medicalAudience": "Patient"
