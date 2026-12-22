@@ -34,8 +34,12 @@ describe('llms.txt', () => {
 
 describe('structured data', () => {
   it('stays parseable and cannot close its own script element', () => {
+    const open = '<script type="application/ld+json">';
+    const close = '</script>';
     for (const data of [organization, softwareApplication, { name: '</script>' }]) {
-      const body = jsonLd(data).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, '');
+      const element = jsonLd(data);
+      expect(element.startsWith(open) && element.endsWith(close)).toBe(true);
+      const body = element.slice(open.length, -close.length);
       expect(body).not.toContain('<');
       expect(JSON.parse(body)).toEqual(data);
     }
