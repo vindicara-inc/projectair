@@ -34,6 +34,16 @@ def _activation_isolation(tmp_path_factory: pytest.TempPathFactory) -> None:
     (marker_dir / "registered").touch()
 
 
+@pytest.fixture(autouse=True)
+def _no_live_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never sign a test address up as a real user.
+
+    Tests that point XDG_CONFIG_HOME at their own directory lose the marker
+    above, so without this each run would post to the live registration API.
+    """
+    monkeypatch.setattr("projectair.firstrun._register", lambda email: True)
+
+
 @pytest.fixture
 def issue_token() -> Any:
     """Mint a license token for tests, against the local vendor key."""
