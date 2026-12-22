@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Vindicara · Terms of Service</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Terms of Service</title>
+  <meta name="description" content="The terms of service for Vindicara websites, the open-source air CLI and airsdk library, and the hosted FlightDeck and AIR Cloud services." />
+</svelte:head>
 
 <AppShell active="terms" title="terms" scroll={true}>
   <div class="prose">

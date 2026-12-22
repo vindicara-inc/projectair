@@ -19,7 +19,7 @@
     "headline": "Forensic Evidence for NemoClaw: HIPAA Audit Trails for Sandboxed Clinical AI",
     "description": "NVIDIA NemoClaw controls what clinical AI agents can do. Project AIR proves what they did. Together they deliver prevention and cryptographic evidence for HIPAA-regulated healthcare.",
     "datePublished": "2026-05-12",
-    "dateModified": "2026-05-12",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Person",
       "name": "Kevin Minn",
@@ -65,7 +65,7 @@
     <p>For healthcare, this means a clinical decision support agent can be structurally prevented from accessing psychiatric records (42 CFR Part 2 protected), calling external APIs not in the approved list, or consuming more compute than budgeted. The sandbox is the cage.</p>
 
     <h2>What Project <span class="air">AIR</span> brings: the cryptographic camera</h2>
-    <p><a href="https://pypi.org/project/projectair/" target="_blank" rel="noopener noreferrer">Project <span class="air">AIR</span></a> instruments the agent inside the sandbox. Every action the agent takes becomes a <strong>Signed Intent Capsule</strong>: a JSON record content-hashed with BLAKE3 and signed with Ed25519. Each capsule's signature covers both its own content and the previous capsule's hash, forming a tamper-evident chain that breaks if anyone alters a single byte.</p>
+    <p><a href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener noreferrer">Project <span class="air">AIR</span></a> instruments the agent inside the sandbox. Every action the agent takes becomes a <strong>Signed Intent Capsule</strong>: a JSON record content-hashed with BLAKE3 and signed with Ed25519. Each capsule's signature covers both its own content and the previous capsule's hash, forming a tamper-evident chain that breaks if anyone alters a single byte.</p>
     <p>The chain is the evidence. Not logs. Evidence. The distinction matters in healthcare:</p>
     <div class="card callout">
       <p><span class="tag">LOG</span> "Our Splunk dashboard shows the agent did not access the psychiatric records." An insider with logging access can delete or alter entries. Splunk cannot prove this did not happen.</p>
@@ -150,7 +150,7 @@ result = instrumented.execute(
     <h2>Getting started</h2>
     <p>If you are running clinical AI on NemoClaw, or evaluating NemoClaw for a healthcare deployment:</p>
     <ol>
-      <li><strong>Install Project <span class="air">AIR</span>:</strong> <code>pip install projectair</code>. MIT-licensed, runs locally, no cloud dependency required.</li>
+      <li><strong>Install Project <span class="air">AIR</span>:</strong> <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code>. Apache-2.0-licensed, runs locally, no cloud dependency required.</li>
       <li><strong>Instrument your NemoClaw agent:</strong> four lines. <code>instrument_nemoclaw(client, recorder)</code> handles the rest.</li>
       <li><strong>Run the healthcare demo:</strong> <code>air demo --healthcare</code>. Show it to your compliance officer. The output maps directly to the HIPAA CFR sections they review.</li>
       <li><strong>Connect to <span class="air">AIR</span> Cloud:</strong> stream capsules to <a href="https://cloud.vindicara.io">cloud.vindicara.io</a> for a live forensic dashboard your security team monitors without touching the agent or the sandbox.</li>

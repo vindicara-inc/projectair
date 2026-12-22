@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>Healthcare · Project AIR — prove what your AI agents did to ePHI</title>
-  <meta name="description" content="Healthcare AI agents touch ePHI through FHIR. Project AIR signs every agent action, binds it to the authorizing clinician, and anchors it — the audit trail 45 CFR 164.312(b) asks for, for autonomous agents." />
+  <title>Healthcare · Project AIR: prove what your AI agents did to ePHI</title>
+  <meta name="description" content="Healthcare AI agents touch ePHI through FHIR. Project AIR signs every agent action, binds it to the authorizing clinician, and anchors it: the audit trail 45 CFR 164.312(b) asks for, for autonomous agents." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -88,7 +88,7 @@
     <h2 class="rv">Every demand, mapped to a capability that already ships.</h2>
     <div class="maprows">
       <div class="mr rv"><div class="demand">Which agent touched which patient's record?</div><div class="answer"><span class="layer">Monitor</span>Per-agent identity with <code>DataSubjectRef</code> / <code>DataAssetRef</code> stamped on every action.</div></div>
-      <div class="mr rv"><div class="demand">Under whose authority did it act?</div><div class="answer"><span class="layer">Account</span>Every agent bound to a named human through Auth0, Microsoft Entra, Okta, or SPIFFE.</div></div>
+      <div class="mr rv"><div class="demand">Under whose authority did it act?</div><div class="answer"><span class="layer">Account</span>Every agent bound to a named human through a passkey delegation or an Auth0 sign-in.</div></div>
       <div class="mr rv"><div class="demand">Prove the log was not edited afterward.</div><div class="answer"><span class="layer">Prove</span>Each action signed in-process (BLAKE3 + Ed25519) and anchored to a public transparency log.</div></div>
       <div class="mr rv"><div class="demand">Stop an agent before it over-reaches.</div><div class="answer"><span class="layer">Protect</span>Structural Verification halts out-of-scope access deterministically: SV-EXFIL, SV-SCOPE.</div></div>
       <div class="mr rv"><div class="demand">Keep ePHI inside the boundary.</div><div class="answer"><span class="layer">Air-gapped</span>On-prem deployment with private anchoring; the transparency log runs inside your enclave.</div></div>
@@ -157,7 +157,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Project AIR · Evidence</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · Evidence</title>
+  <meta name="description" content="Five documented AI agent security incidents, each with a public post-mortem, mapped to the OWASP Agentic signature that Project AIR ships." />
+</svelte:head>
 
 <AppShell active="evidence" title="evidence">
   <div class="shead">

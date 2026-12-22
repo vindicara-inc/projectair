@@ -1,5 +1,6 @@
 <script>
   import { goto } from '$app/navigation';
+  import { jsonLd, softwareApplication } from '$lib/seo/structured-data.js';
   import AppShell from '$components/AppShell.svelte';
 
   // Stripe Payment Link for Pro (plink_1UDKBQC4TNI7tWa0tOP8dFoq, "AIR Pro
@@ -11,7 +12,11 @@
   // items). Resolves to price_1TUfSD… -> tier "team" in the license webhook.
   const TEAM_CHECKOUT = 'https://buy.stripe.com/4gMdR8dDI9QEgA88Hl1RC02';
 </script>
-<svelte:head><title>Project AIR · Pricing</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · Pricing</title>
+  <meta name="description" content="Project AIR pricing. Free: the open-source CLI on your own machine. Pro: $30 a month for one seat. Team: from $599 a month. Enterprise: talk to us." />
+  {@html jsonLd(softwareApplication)}
+</svelte:head>
 
 <AppShell active="pricing" title="pricing" scroll>
   <div class="shead">
@@ -33,7 +38,7 @@
         <li>Watermarked, no Rekor anchor</li>
         <li>Read-only: see every finding, all actions locked</li>
       </ul>
-      <button class="pb" onclick={() => goto('/get-started')}>pip install projectair</button>
+      <button class="pb" onclick={() => goto('/get-started')}>Install free</button>
     </div>
 
     <div class="tier feat">

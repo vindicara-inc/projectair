@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>Finance &amp; insurance · Project AIR — the SEC 17a-4 audit trail for AI agents</title>
-  <meta name="description" content="When agents recommend or execute trades, FINRA 4511 and SEC Rule 17a-4 demand a complete, time-stamped, identity-bound, reconstructable audit trail. Project AIR is that audit-trail alternative for the agent layer — immutable by cryptography, not WORM." />
+  <title>Finance &amp; insurance · Project AIR: the SEC 17a-4 audit trail for AI agents</title>
+  <meta name="description" content="When agents recommend or execute trades, FINRA 4511 and SEC Rule 17a-4 demand a complete, time-stamped, identity-bound, reconstructable audit trail. Project AIR is that audit-trail alternative for the agent layer: tamper-evident by cryptography, not WORM." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -38,7 +38,7 @@
       <div class="capsule">
         <div class="cap-h"><span class="d"></span> Signed Intent Capsule · live</div>
         <div class="cap-row"><span class="k">Agent</span><span class="v">order-router-04</span></div>
-        <div class="cap-row"><span class="k">Delegated by</span><span class="v">pm.chen · Okta</span></div>
+        <div class="cap-row"><span class="k">Delegated by</span><span class="v">pm.chen · Auth0</span></div>
         <div class="cap-row res"><span class="k">Order</span><span class="v">BUY AAPL ×4,000</span></div>
         <div class="cap-row res"><span class="k">Limit check</span><span class="v">within mandate</span></div>
         <div class="cap-row halt"><span class="k">Off-book transfer</span><span class="v">blocked · SV-SCOPE</span></div>
@@ -88,7 +88,7 @@
     <h2 class="rv">17a-4, clause by clause, mapped to what already ships.</h2>
     <div class="maprows">
       <div class="mr rv"><div class="demand">A complete time-stamped trail of every create / modify / delete?</div><div class="answer"><span class="layer">Monitor</span>Every agent action is a signed, time-stamped AgDR record, forward-chained with BLAKE3.</div></div>
-      <div class="mr rv"><div class="demand">The identity of who performed each action?</div><div class="answer"><span class="layer">Account</span>Each action bound to a named human (PM, desk, approver) through Okta, Entra, Auth0 or SPIFFE.</div></div>
+      <div class="mr rv"><div class="demand">The identity of who performed each action?</div><div class="answer"><span class="layer">Account</span>Each action bound to a named human (PM, desk, approver) through a passkey delegation or an Auth0 sign-in.</div></div>
       <div class="mr rv"><div class="demand">Recreate the original record if it changed?</div><div class="answer"><span class="layer">Prove</span>The forward-chain is tamper-evident; any edit breaks it, and the original state reconstructs.</div></div>
       <div class="mr rv"><div class="demand">Immutability without WORM media?</div><div class="answer"><span class="layer">Prove</span>Cryptographic immutability — Ed25519 signatures anchored to public Sigstore Rekor.</div></div>
       <div class="mr rv"><div class="demand">Six-year, and longer, retention?</div><div class="answer"><span class="layer">Enterprise</span>Signed and re-anchored to your regulatory floor, with post-quantum re-anchoring.</div></div>
@@ -157,7 +157,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

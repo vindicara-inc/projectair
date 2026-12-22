@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>SOC 2 · Project AIR — CC7.2 and CC7.3 evidence for the agent layer</title>
-  <meta name="description" content="A SOC 2 Type II tests whether you monitor for anomalies (CC7.2) and respond to incidents (CC7.3). Project AIR produces that evidence for autonomous agents — signed, continuous across the window, and verifiable by your auditor." />
+  <title>SOC 2 · Project AIR: CC7.2 and CC7.3 evidence for the agent layer</title>
+  <meta name="description" content="A SOC 2 Type II tests whether you monitor for anomalies (CC7.2) and respond to incidents (CC7.3). Project AIR produces that evidence for autonomous agents: signed, continuous across the window, and verifiable by your auditor." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -141,7 +141,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

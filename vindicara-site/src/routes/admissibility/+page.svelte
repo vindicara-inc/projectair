@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Project AIR · Admissibility</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · Admissibility</title>
+  <meta name="description" content="How Project AIR records are signed, chained, and anchored, how that supports FRE 902(13) self-authentication, and what stays your responsibility." />
+</svelte:head>
 
 <AppShell active="admissibility" title="admissibility" scroll={true}>
   <div class="adm">

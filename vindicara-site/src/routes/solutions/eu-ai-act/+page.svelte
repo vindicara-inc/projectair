@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>EU AI Act · Project AIR — Article 12 logging and Article 73 incident reporting for agents</title>
-  <meta name="description" content="High-risk AI must keep automatic logs (Article 12) and report serious incidents (Article 73). Project AIR produces the Article 12 log for the agent layer — signed, attributable — and reconstructs incidents in minutes when Article 73's clock starts." />
+  <title>EU AI Act · Project AIR: Article 12 logging and Article 73 incident reporting for agents</title>
+  <meta name="description" content="High-risk AI must keep automatic logs (Article 12) and report serious incidents (Article 73). Project AIR produces the Article 12 log for the agent layer, signed and attributable, and reconstructs incidents in minutes when Article 73's clock starts." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -142,7 +142,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

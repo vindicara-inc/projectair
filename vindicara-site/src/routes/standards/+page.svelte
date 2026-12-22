@@ -15,7 +15,10 @@
       ic: '<path d="M10 6h9M10 12h9M10 18h9M4 6l1.4 1.4L7.5 5M4 12l1.4 1.4L7.5 11M4 18l1.4 1.4L7.5 17"/>' }
   ];
 </script>
-<svelte:head><title>Vindicara · Standards Alignment</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Standards Alignment</title>
+  <meta name="description" content="How Project AIR records line up with the security, compliance, and evidence frameworks auditors use to review AI agents." />
+</svelte:head>
 
 <AppShell active="standards" title="standards alignment" scroll={true}>
   <div class="wrap">

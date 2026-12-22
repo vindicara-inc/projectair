@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-  <title>Incident response · Project AIR — reconstruct and prove an agent incident in minutes</title>
+  <title>Incident response · Project AIR: reconstruct and prove an agent incident in minutes</title>
   <meta name="description" content="An agent misfired and a clock is running. Project AIR's causal graph and counterfactual replay reconstruct the chain of agent actions in minutes, and the signed log proves the reconstruction wasn't edited after the fact." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
@@ -142,7 +142,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

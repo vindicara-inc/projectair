@@ -50,7 +50,10 @@
     }
   }
 </script>
-<svelte:head><title>Vindicara · Contact</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Contact</title>
+  <meta name="description" content="Contact Vindicara about Project AIR: design partnerships, sales, support, and press." />
+</svelte:head>
 
 <AppShell active="contact" title="contact" scroll={true}>
   <div class="clay">
@@ -83,7 +86,7 @@
         <div class="cway"><span class="cl">General</span><a href="mailto:support@vindicara.io">support@vindicara.io</a></div>
         <div class="cway"><span class="cl">Press</span><a href="mailto:press@vindicara.io">press@vindicara.io</a></div>
         <div class="cway"><span class="cl">Source</span><a href="https://github.com/vindicara-inc/projectair" target="_blank" rel="noopener">github.com/vindicara-inc/projectair</a></div>
-        <div class="cway"><span class="cl">Install</span><a href="https://pypi.org/project/projectair/" target="_blank" rel="noopener">pip install projectair · Python 3.12+</a></div>
+        <div class="cway"><span class="cl">Install</span><a href="/get-started">Step-by-step install guide · Python 3.10+</a></div>
       </div>
     </div>
   </div>

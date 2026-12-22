@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>Agent governance · Project AIR — who authorized what, proven</title>
-  <meta name="description" content="An access-control dashboard asserts policy. Project AIR proves it held: this agent was permitted to act, here is who or what granted permission, and cryptographic proof the grant was real and never modified — across cross-agent handoffs." />
+  <title>Agent governance · Project AIR: who authorized what, proven</title>
+  <meta name="description" content="An access-control dashboard asserts policy. Project AIR proves it held: this agent was permitted to act, here is who or what granted permission, and cryptographic proof the grant was real and never modified, across cross-agent handoffs." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -22,7 +22,7 @@
       <div class="eyebrow">Use case / Agent governance</div>
       <h1>Who authorized what — proven.<br><em>Not just tracked.</em></h1>
       <p class="sub">An access-control dashboard asserts policy. <span class="air">AIR</span> proves it held: this agent was permitted to act, here's who or what granted permission, and here's cryptographic proof the grant was real and never modified.</p>
-      <div class="tagrow"><span>Delegated authority</span><span>Cross-agent handoff</span><span>SPIFFE / Fulcio</span><span>proven, not claimed</span></div>
+      <div class="tagrow"><span>Delegated authority</span><span>Cross-agent handoff</span><span>Sigstore Rekor</span><span>proven, not claimed</span></div>
       <div class="ctarow">
         <a class="btn-red" href="/contact">Book an agent audit</a>
         <a class="bookd" href="#evidence">See the evidence ↓</a>
@@ -58,7 +58,7 @@
         <div class="mt">Delegated, not assumed</div>
         <div class="ml">bound to a human</div>
         <p>Every agent is bound to a named human or service identity, and no action runs without a delegation behind it.</p>
-        <div class="mf">Auth0, Microsoft Entra, Okta, or SPIFFE.</div>
+        <div class="mf">A passkey delegation or an Auth0 sign-in.</div>
       </div>
       <div class="mc rv">
         <div class="mt">Scoped, and enforced</div>
@@ -70,7 +70,7 @@
         <div class="mt">Proven across handoffs</div>
         <div class="ml">chain of custody</div>
         <p>When Agent A delegates to Agent B, a cryptographic chain of custody carries the proof with the capability token.</p>
-        <div class="mf">AgDR Handoff Protocol · SPIFFE / Fulcio identity.</div>
+        <div class="mf">AgDR Handoff Protocol (experimental) · Auth0 identity.</div>
       </div>
     </div>
   </section>
@@ -79,7 +79,7 @@
   <section class="wrap">
     <h2 class="rv">Every authorization question, answered with proof.</h2>
     <div class="maprows">
-      <div class="mr rv"><div class="demand">Did this agent have the right to act?</div><div class="answer"><span class="layer">Account</span>Bound to a named human or service via Auth0, Entra, Okta or SPIFFE.</div></div>
+      <div class="mr rv"><div class="demand">Did this agent have the right to act?</div><div class="answer"><span class="layer">Account</span>Bound to a named human via a passkey delegation or an Auth0 sign-in.</div></div>
       <div class="mr rv"><div class="demand">Who or what granted it?</div><div class="answer"><span class="layer">Account</span>The delegation record names the grantor, signed.</div></div>
       <div class="mr rv"><div class="demand">Was the grant real, not just claimed?</div><div class="answer"><span class="layer">Prove</span>The delegation is signed and anchored — not a config asserting policy.</div></div>
       <div class="mr rv"><div class="demand">Did the authority survive a handoff?</div><div class="answer"><span class="layer">Handoff</span>A cross-agent chain of custody carries it (AgDR Handoff).</div></div>
@@ -124,7 +124,7 @@
         <div class="tn">Air-gapped</div><div class="tl">regulated · sovereign</div>
         <div class="plus2">Everything in Enterprise, plus</div>
         <ul>
-          <li>SPIFFE / Fulcio identity inside the enclave</li>
+          <li>Fulcio certificate checks against your own root</li>
           <li>No phone-home — records never leave</li>
           <li>Extended retention + PQ re-anchoring</li>
           <li>Admissibility Pack — FRE 902 + expert support</li>
@@ -138,11 +138,11 @@
     <h2>Stop asserting policy. Prove it held.</h2>
     <p>A free agent audit shows whether you could prove — not just claim — that every agent acted within the authority it was granted.</p>
     <a class="btn-red big" href="/contact">Book an agent audit →</a>
-    <div class="pills"><span>Delegated authority</span><span>AgDR Handoff</span><span>SPIFFE / Fulcio</span><span>FRE 902(13)–(14)</span></div>
+    <div class="pills"><span>Delegated authority</span><span>AgDR Handoff</span><span>Sigstore Rekor</span><span>FRE 902(13)–(14)</span></div>
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

@@ -18,6 +18,7 @@
     "headline": "Implementing Trustworthy Agents: A Forensic Evidence Layer for Production",
     "description": "Anthropic's April 9 paper on trustworthy agents names three ecosystem gaps. Project AIR is our answer to evidence sharing and open standards.",
     "datePublished": "2026-04-24",
+    "dateModified": "2026-12-21",
     "author": {
       "@type": "Person",
       "name": "Kevin Minn",
@@ -63,8 +64,8 @@
 
     <h2>What <span class="air">AIR</span> is</h2>
     <p><span class="air">AIR</span> stands for Agent Incident Response. It ships as three surfaces sharing one evidence chain:</p>
-    <p><strong><code>air</code></strong>: the CLI. MIT-licensed. Ingests any agent trace, runs all 16 detectors (10 OWASP ASI, 3 OWASP LLM categories, and 3 <span class="air">AIR</span>-native), and produces a signed forensic timeline. <code>pip install projectair</code>, then <code>air trace my-app.log</code>.</p>
-    <p><strong><code>airsdk</code></strong>: the Python SDK. MIT-licensed. Drop-in LangChain callback handler. Every agent decision written as an <strong>AgDR record</strong> (AI Decision Record), with BLAKE3 content hashing, Ed25519 signatures, and UUIDv7 ordering, forward-chained for tamper evidence.</p>
+    <p><strong><code>air</code></strong>: the CLI. Apache-2.0-licensed. Ingests any agent trace, runs all 16 detectors (10 OWASP ASI, 3 OWASP LLM categories, and 3 <span class="air">AIR</span>-native), and produces a signed forensic timeline. <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code>, then <code>air trace my-app.log</code>.</p>
+    <p><strong><code>airsdk</code></strong>: the Python SDK. Apache-2.0-licensed. Drop-in LangChain callback handler. Every agent decision written as an <strong>AgDR record</strong> (AI Decision Record), with BLAKE3 content hashing, Ed25519 signatures, and UUIDv7 ordering, forward-chained for tamper evidence.</p>
     <p><strong><span class="air">AIR</span> Cloud</strong>: hosted incident response. Real-time dashboards, SIEM integrations, compliance exports, insurance-ready evidence packs. Coming soon.</p>
     <p>The SDK integration is three lines:</p>
     <pre class="code">{`from airsdk import AIRCallbackHandler
@@ -81,7 +82,7 @@ agent = AgentExecutor(callbacks=[handler])`}</pre>
 
     <div class="card callout">
       <h3>The forensic evidence layer is open source today</h3>
-      <p><code>air</code> and <code>airsdk</code> are MIT-licensed. <code>pip install projectair</code> and the signed chain starts now.</p>
+      <p><code>air</code> and <code>airsdk</code> are Apache-2.0-licensed. <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code> and the signed chain starts now.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair?utm_source=blog&utm_medium=cta&utm_campaign=trustworthy-agents">View on GitHub</a>
         <a class="btn ghost" href="https://vindicara.io/#how-it-works?utm_source=blog&utm_medium=cta&utm_campaign=trustworthy-agents">How <span class="air">AIR</span> works</a>
@@ -100,22 +101,22 @@ agent = AgentExecutor(callbacks=[handler])`}</pre>
     <p>The <a href="/home">incidents table on vindicara.io</a> walks through what <span class="air">AIR</span>'s detection signatures would have caught at the step the breach actually happened. Every mapping is against the OWASP 2026 taxonomy.</p>
 
     <h2>What we are doing, and what we are asking for</h2>
-    <p><code>projectair</code> ships on PyPI today. The MIT SDK and CLI are live. The design partner program for <span class="air">AIR</span> Cloud opens May 4: three production LangChain deployments, sixty days of feedback, preferred pricing in return.</p>
+    <p><code>projectair</code> ships today. The Apache-2.0 SDK and CLI are live. The design partner program for <span class="air">AIR</span> Cloud opens May 4: three production LangChain deployments, sixty days of feedback, preferred pricing in return.</p>
     <p>But the larger ask is for the ecosystem. Anthropic's paper names the three gaps: benchmarks, evidence sharing, open standards.</p>
     <p><span class="air">AIR</span> contributes to <strong>evidence sharing</strong> and <strong>open standards</strong>. We would like to work with labs, standards bodies, and infrastructure providers on making the evidence format interoperable, so an incident detected in a LangChain agent on AWS produces the same AgDR record as one detected in a CrewAI agent on Azure, verifiable by any downstream consumer.</p>
-    <p>If you are running agents in production, try it. <code>pip install projectair</code> and run <code>air demo</code>. You will see exactly what your current tooling does not capture.</p>
+    <p>If you are running agents in production, try it. <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code> and run <code>air demo</code>. You will see exactly what your current tooling does not capture.</p>
     <p>The paper is right. This is not infrastructure one company can build alone.</p>
 
     <div class="card callout">
       <h3>Build the evidence layer with us.</h3>
-      <p><code>pip install projectair</code> to start. Open issues, PRs, and threat-model contributions welcome on GitHub.</p>
+      <p><code>pip install projectair --index-url https://packages.vindicara.io/simple/</code> to start. Open issues, PRs, and threat-model contributions welcome on GitHub.</p>
       <div class="ctas">
         <a class="btn" href="https://github.com/vindicara-inc/projectair?utm_source=blog&utm_medium=cta&utm_campaign=trustworthy-agents-end">View on GitHub</a>
         <a class="btn ghost" href="https://vindicara.io/#how-it-works?utm_source=blog&utm_medium=cta&utm_campaign=trustworthy-agents-end">How <span class="air">AIR</span> works</a>
       </div>
     </div>
 
-    <p><strong>Kevin Minn</strong> is the founder of Vindicara. <span class="air">AIR</span> is MIT-licensed at <a href="https://vindicara.io">vindicara.io</a>. The CLI and SDK are on PyPI: <code>pip install projectair</code>. Source at <a href="https://github.com/vindicara-inc/projectair">github.com/vindicara-inc/projectair</a>.</p>
+    <p><strong>Kevin Minn</strong> is the founder of Vindicara. <span class="air">AIR</span> is Apache-2.0-licensed at <a href="https://vindicara.io">vindicara.io</a>. Install the CLI and SDK: <code>pip install projectair --index-url https://packages.vindicara.io/simple/</code>. Source at <a href="https://github.com/vindicara-inc/projectair">github.com/vindicara-inc/projectair</a>.</p>
     <h3>References</h3>
     <ul>
       <li>Anthropic, <em>Trustworthy Agents in Practice</em> (April 9, 2026): <a href="https://www.anthropic.com/research/trustworthy-agents">anthropic.com/research/trustworthy-agents</a></li>

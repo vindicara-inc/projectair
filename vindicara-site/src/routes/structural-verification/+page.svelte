@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Vindicara · Structural Verification</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Structural Verification</title>
+  <meta name="description" content="Structural Verification checks whether an AI agent session served its declared intent, using five deterministic checks and no LLM in the verification path." />
+</svelte:head>
 
 <AppShell active="structural-verification" title="structural verification" scroll={true}>
   <div class="wrap">

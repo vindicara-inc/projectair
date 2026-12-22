@@ -147,7 +147,7 @@
 </script>
 
 <svelte:head>
-  <title>Vindicara — the accountability layer for AI agents</title>
+  <title>Vindicara: the accountability layer for AI agents</title>
   <meta name="description" content="Vindicara is the accountability layer for AI agents. Project AIR produces signed, tamper-evident, independently verifiable records of what an AI agent did and who authorized it, so every automated action traces back to a named human." />
   <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </svelte:head>

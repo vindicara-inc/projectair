@@ -8,8 +8,8 @@
 </script>
 
 <svelte:head>
-  <title>Compliance evidence · Project AIR — the record assessors actually ask for</title>
-  <meta name="description" content="Raw logs aren't evidence. Project AIR produces a signed, timestamped, attributable record that maps to a named requirement — the SEC 17a-4 audit-trail alternative, the HIPAA 164.312(b) record, the EU AI Act Article 12 log — in the form an assessor recognizes." />
+  <title>Compliance evidence · Project AIR: the record assessors actually ask for</title>
+  <meta name="description" content="Raw logs aren't evidence. Project AIR produces a signed, timestamped, attributable record that maps to a named requirement (the SEC 17a-4 audit-trail alternative, the HIPAA 164.312(b) record, the EU AI Act Article 12 log) in the form an assessor recognizes." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
 
@@ -64,7 +64,7 @@
         <div class="mt">Attributable</div>
         <div class="ml">who, and under whose authority</div>
         <p>Each record names the agent, the action, and the human who authorized it. "Someone did something" doesn't pass.</p>
-        <div class="mf">Bound to a named human via Auth0, Entra, Okta or SPIFFE.</div>
+        <div class="mf">Bound to a named human via a passkey delegation or an Auth0 sign-in.</div>
       </div>
       <div class="mc rv">
         <div class="mt">Mapped to the requirement</div>
@@ -141,7 +141,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head>
-  <title>HIPAA · Project AIR — 45 CFR 164.312(b) audit controls for AI agents</title>
+  <title>HIPAA · Project AIR: 45 CFR 164.312(b) audit controls for AI agents</title>
   <meta name="description" content="HIPAA 164.312(b) requires audit controls over ePHI access. Your EHR logs the humans; the autonomous agents touching FHIR resources are the gap. Project AIR records every agent action against ePHI, signed and attributable." />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </svelte:head>
@@ -80,7 +80,7 @@
     <h2 class="rv">Every audit-control question, for the agent layer.</h2>
     <div class="maprows">
       <div class="mr rv"><div class="demand">Which agent accessed which patient's ePHI?</div><div class="answer"><span class="layer">Monitor</span>Per-agent identity with <code>DataSubjectRef</code> / <code>DataAssetRef</code> on every action.</div></div>
-      <div class="mr rv"><div class="demand">Under whose authority?</div><div class="answer"><span class="layer">Account</span>Bound to a named human via Auth0, Entra, Okta or SPIFFE.</div></div>
+      <div class="mr rv"><div class="demand">Under whose authority?</div><div class="answer"><span class="layer">Account</span>Bound to a named human via a passkey delegation or an Auth0 sign-in.</div></div>
       <div class="mr rv"><div class="demand">Can you prove the record wasn't edited?</div><div class="answer"><span class="layer">Prove</span>BLAKE3 + Ed25519, anchored to a public log.</div></div>
       <div class="mr rv"><div class="demand">Does it satisfy 164.312(b)?</div><div class="answer"><span class="layer">Report</span>Records map to the audit-controls requirement.</div></div>
       <div class="mr rv"><div class="demand">Keep ePHI inside the boundary?</div><div class="answer"><span class="layer">Air-gapped</span>On-prem deployment; the record never leaves.</div></div>
@@ -142,7 +142,7 @@
   </section>
 
   <footer class="foot">
-    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span> v1.0.1</span>
+    <span class="fco">Vindicara · <span class="proj">project</span> <span class="air-wm">AIR</span></span>
     <span class="fmail">support@vindicara.io · This page is itself on the record.</span>
   </footer>
 </div>

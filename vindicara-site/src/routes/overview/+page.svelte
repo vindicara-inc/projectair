@@ -2,7 +2,10 @@
   import { goto } from '$app/navigation';
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Project AIR · Overview</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · Overview</title>
+  <meta name="description" content="An overview of Project AIR: 16 detectors, signed agent records, and public Sigstore Rekor anchoring that tie each agent action to the human who authorized it." />
+</svelte:head>
 
 <AppShell active="overview" title="overview">
   <div class="grid">
@@ -22,7 +25,7 @@
       </div>
     </div>
     <div class="chain reveal" style="animation-delay:.08s">
-      <div class="ct"><span>signed chain</span><span>agdr v0.6</span></div>
+      <div class="ct"><span>signed chain</span><span>agdr v0.7</span></div>
       <div style="margin-top:14px">
         <div class="node k"><div class="rod"><div class="bd"></div><div class="ln"></div></div><div><div class="nt">Delegation</div><div class="nv2">dr.okafor authorized claims-bot</div><div class="nh">passkey · FIDO2 · scope: hipaa-claims-v3</div></div></div>
         <div class="node"><div class="rod"><div class="bd"></div><div class="ln"></div></div><div><div class="nt">Action</div><div class="nv2">claims.adjudicate · ehr.read</div><div class="nh">within declared scope</div></div></div>

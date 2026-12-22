@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Vindicara · Security</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Security</title>
+  <meta name="description" content="How Vindicara secures Project AIR and its hosted services, and how to report a vulnerability." />
+</svelte:head>
 
 <AppShell active="security" title="security" scroll={true}>
   <div class="prose">

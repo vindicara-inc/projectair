@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Project AIR · The platform</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · The platform</title>
+  <meta name="description" content="The Project AIR platform: detectors that monitor AI agents, deterministic enforcement, and signed, publicly anchored proof of what each agent did." />
+</svelte:head>
 
 <AppShell active="platform" title="platform">
   <div class="wrap">
@@ -15,7 +18,7 @@
       <div class="pcol"><div class="tag">M</div><h3>Monitor</h3><div class="pk">16 detectors</div><p>Every agent action is read against all 10 OWASP Top 10 for Agentic Applications signatures, 3 OWASP LLM categories, and 3 AIR-native checks. 14 run offline with zero config.</p><div class="math"><b>10</b> OWASP Agentic <i>+</i> <b>3</b> OWASP LLM <i>+</i> <b>3</b> AIR-native <i>=</i> <b>16</b></div><div class="fn">ASI04 ships a detector for MCP supply-chain risk; full supply-chain coverage is a commercial add-on.</div></div>
       <div class="pcol"><div class="tag red">E</div><h3>Enforce</h3><div class="pk">deterministic floor</div><p>Structural Verification runs as fixed logic over the causal graph. It returns the same verdict every time and cannot be prompt-injected or talked out of blocking. No agent acts without a human delegation.</p><div class="fn">SV-SECRET · SV-NET · SV-SCOPE · SV-ENTITY · SV-EXFIL</div></div>
       <div class="pcol"><div class="tag">P</div><h3>Prove</h3><div class="pk">signed + anchored</div><p>Each action is an AgDR record: BLAKE3 content hash, Ed25519 signature with opt-in ML-DSA-65 post-quantum signing, forward-chained and anchored to public Sigstore Rekor.</p><div class="fn">Records signed in-process, not reconstructed from logs.</div></div>
-      <div class="pcol"><div class="tag">A</div><h3>Account</h3><div class="pk">delegated authority</div><p>Every agent is bound to a named human through Auth0, Microsoft Entra, Okta, or SPIFFE. This is the system of record for who authorized what, and the proof the authority was never exceeded.</p><div class="fn">The newest layer, and the one buyers ask for first.</div></div>
+      <div class="pcol"><div class="tag">A</div><h3>Account</h3><div class="pk">delegated authority</div><p>Every agent is bound to a named human through a passkey delegation or an Auth0 sign-in. This is the system of record for who authorized what, and the proof the authority was never exceeded.</p><div class="fn">The newest layer, and the one buyers ask for first.</div></div>
     </div>
 
     <div class="surfaces">

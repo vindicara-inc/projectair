@@ -2,7 +2,10 @@
   import { goto } from '$app/navigation';
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Project AIR · Enterprise &amp; Air-gapped</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · Enterprise &amp; Air-gapped</title>
+  <meta name="description" content="Project AIR Enterprise and Air-gapped: six-year retention, your own infrastructure, and offline operation for regulated and sovereign AI agent deployments." />
+</svelte:head>
 
 <AppShell active="pricing" title="pricing" scroll>
   <div class="shead">

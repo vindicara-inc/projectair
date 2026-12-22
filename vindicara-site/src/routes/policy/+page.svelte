@@ -48,7 +48,7 @@
     },
     {
       n: 'Open source and independent verification',
-      d: 'Trust should not be a prerequisite for accountability. The core of Project AIR is Apache-2.0-licensed and public on PyPI. We dogfood it: every request to this site is recorded with the same library we ship and anchored to a log anyone can inspect, with zero Vindicara infrastructure in the path.'
+      d: 'Trust should not be a prerequisite for accountability. The core of Project AIR is Apache-2.0-licensed and public on GitHub. We dogfood it: every request to this site is recorded with the same library we ship and anchored to a log anyone can inspect, with zero Vindicara infrastructure in the path.'
     },
     {
       n: 'Honest disclosure',
@@ -58,7 +58,7 @@
 </script>
 
 <svelte:head>
-  <title>Policy · Project AIR — evidence-based governance for AI agents</title>
+  <title>Policy · Project AIR: evidence-based governance for AI agents</title>
   <meta name="description" content="Vindicara's policy approach: agent accountability built on tamper-evident, independently verifiable evidence, aligned with the EU AI Act, NIST AI RMF, ISO 42001, and the US Federal Rules of Evidence." />
 </svelte:head>
 

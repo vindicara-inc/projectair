@@ -1,7 +1,10 @@
 <script>
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Vindicara · Privacy Policy</title></svelte:head>
+<svelte:head>
+  <title>Vindicara · Privacy Policy</title>
+  <meta name="description" content="How Vindicara collects, uses, and protects personal information across its websites, the open-source air CLI, and the hosted FlightDeck and AIR Cloud services." />
+</svelte:head>
 
 <AppShell active="privacy" title="privacy" scroll={true}>
   <div class="prose">

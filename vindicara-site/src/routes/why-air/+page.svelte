@@ -2,7 +2,10 @@
   import { goto } from '$app/navigation';
   import AppShell from '$components/AppShell.svelte';
 </script>
-<svelte:head><title>Project AIR · Why AIR</title></svelte:head>
+<svelte:head>
+  <title>Project AIR · Why AIR</title>
+  <meta name="description" content="What Project AIR is and why it matters: a signed, tamper-evident record of what your AI agents did and who authorized it, open source under Apache 2.0." />
+</svelte:head>
 
 <AppShell active="why-air" title="why air" scroll>
   <div class="page">
