@@ -67,3 +67,16 @@ def test_real_command_is_still_gated(monkeypatch: pytest.MonkeyPatch, tmp_path) 
     result = CliRunner().invoke(app, ["trace", str(tmp_path / "missing.log")])
     assert result.exit_code == 2
     assert "needs an email" in result.output
+
+
+def test_suite_never_registers_with_the_live_api(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    # A fresh config dir has no "registered" marker, so the gate registers. The
+    # conftest stub must catch that before it reaches the network.
+    def _refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a test tried to register with the live API")
+
+    monkeypatch.setattr("urllib.request.urlopen", _refuse)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("AIR_EMAIL", "dev@example.com")
+    ensure_identity()
+    assert (tmp_path / "projectair" / "registered").exists()

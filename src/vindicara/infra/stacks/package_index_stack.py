@@ -31,6 +31,8 @@ from aws_cdk import aws_route53_targets as targets
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
+from vindicara.infra.stacks.package_download_logs import PackageDownloadLogs
+
 DOMAIN = "vindicara.io"
 HOST = f"packages.{DOMAIN}"
 OWN_PROJECTS = ["projectair"]
@@ -130,6 +132,8 @@ class PackageIndexStack(Stack):
             minimum_protocol_version=cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
             price_class=cloudfront.PriceClass.PRICE_CLASS_ALL,
         )
+
+        PackageDownloadLogs(self, "DownloadLogs", distribution=distribution)
 
         target = route53.RecordTarget.from_alias(targets.CloudFrontTarget(distribution))
         route53.ARecord(self, "PackagesA", zone=zone, record_name=HOST, target=target)

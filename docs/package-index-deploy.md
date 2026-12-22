@@ -16,6 +16,7 @@ The index answers only for `projectair` and redirects every other project to `ht
 | Router (CloudFront Function): our project served, others redirected, `index.html` added to directory paths, names normalized | `src/vindicara/infra/functions/package_index_router.js` |
 | Index builder (PEP 503 pages with `#sha256=` and `data-requires-python`, plus the landing page) | `scripts/release/simple_index.py` |
 | History import (1.3.1 and earlier, copied from PyPI's public JSON, kept only if the SHA-256 matches) | `scripts/release/import_history.py` |
+| Download log (no IP addresses) and its report | `src/vindicara/infra/stacks/package_download_logs.py`, `scripts/release/install_counts.py` |
 | Release workflow | `.github/workflows/release-projectair.yml` |
 | One-time setup | `scripts/release/setup-package-index.sh` |
 | Install hints the CLI and SDK print | `packages/projectair/src/airsdk/_install.py` |
@@ -55,6 +56,16 @@ sigstore verify identity \
   --cert-oidc-issuer https://token.actions.githubusercontent.com \
   projectair-1.4.0-py3-none-any.whl
 ```
+
+## Counting installs
+
+CloudFront writes one line per request to the CloudWatch log group `/vindicara/packages/downloads` (us-east-1, kept 13 months). The log has the date, path, status, installer and country. It does not have IP addresses, cookies or referrers, so it counts downloads, not distinct people.
+
+```bash
+.venv-air/bin/python scripts/release/install_counts.py --days 30
+```
+
+The report counts completed wheel and sdist downloads by pip, uv, poetry, pdm and pipenv. Installs that the installer marks as automated (CI) are counted separately. Counting starts when the log was switched on; earlier downloads were never recorded. A reinstall from a local cache makes no request and is not counted.
 
 ## If something goes wrong
 
